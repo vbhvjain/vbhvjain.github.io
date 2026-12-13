@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordic Power Price Dashboard | Sweden SE1–SE4 | Vaibhav Jain</title>
+<meta name="description" content="Live dashboard of Sweden's day-ahead electricity prices in the four bidding zones SE1–SE4, the generation mix behind them, and when power is cheapest. Updated daily.">
+<meta property="og:title" content="Nordic Power Price Dashboard: Sweden SE1–SE4">
+<meta property="og:description" content="Day-ahead prices, generation mix and the north–south price gap, updated daily.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('vj-theme')}catch(e){}
+if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<style>
+:root{
+  --bg:#F6F4EF; --surface:#FFFFFF; --ink:#18271F; --body:#3E4A43; --muted:#6E7A72;
+  --line:#E2DED5; --grid:#EEEBE4; --accent:#2F6B4F; --accent-soft:#E6EFE9; --sand:#EDE7DA;
+  --shadow:rgba(24,39,31,.06);
+  /* data colours: categorical slots in fixed order */
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac;
+  --muted-bar:#D6D2C8;
+}
+:root[data-theme="dark"]{
+  --bg:#121815; --surface:#1A221E; --ink:#ECF2EE; --body:#C3CEC7; --muted:#8E9B93;
+  --line:#2B3630; --grid:#232D28; --accent:#6FBF94; --accent-soft:#1F3328; --sand:#24302A;
+  --shadow:rgba(0,0,0,.35);
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b;
+  --muted-bar:#34413A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--body);line-height:1.55;font-size:15px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{color:var(--ink);letter-spacing:-.02em}
+
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{font-size:18px;color:var(--ink);font-weight:600}
+.brand span{color:var(--accent)}
+.navr{display:flex;gap:18px;align-items:center;font-size:14px}
+.navr a{color:var(--body);font-weight:500}
+.theme{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.theme svg{width:17px;height:17px}
+.theme .moon{display:none}
+:root[data-theme="dark"] .theme .sun{display:none}
+:root[data-theme="dark"] .theme .moon{display:block}
+
+header.hero{padding:48px 0 24px}
+.kicker{font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+h1{font-size:44px;line-height:1.08;font-weight:800;letter-spacing:-1.4px;margin-bottom:12px;max-width:820px}
+.lede{font-size:17px;max-width:720px}
+.updated{margin-top:14px;font-size:13px;color:var(--muted)}
+
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0 18px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px}
+.seg button{border:0;background:transparent;color:var(--body);font:inherit;font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.ctl-label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-right:2px}
+
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;box-shadow:0 1px 2px var(--shadow)}
+.kpi .z{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink)}
+.kpi .z i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.kpi .city{font-weight:500;color:var(--muted)}
+.kpi .v{font-size:30px;font-weight:800;color:var(--ink);letter-spacing:-1px;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .u{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:0}
+.kpi .r{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kpi.gap{background:var(--ink);border-color:var(--ink)}
+.kpi.gap .z,.kpi.gap .v{color:var(--bg)}
+.kpi.gap .r,.kpi.gap .u{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+
+.grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 1px 2px var(--shadow);min-width:0}
+.card h2{font-size:19px;font-weight:700;margin-bottom:4px}
+.card .sub{font-size:13.5px;color:var(--muted);margin-bottom:14px}
+.chartbox{position:relative;height:300px}
+.chartbox.tall{height:330px}
+.full{margin-top:16px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-bottom:10px;color:var(--body)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.legend i.sq{width:10px;height:10px;border-radius:3px}
+
+.cheap-callout{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin-bottom:14px;color:var(--ink);font-size:14.5px}
+.cheap-callout b{font-size:20px;letter-spacing:-.4px;display:block;margin-bottom:2px}
+.zonepick{margin-bottom:12px}
+
+.mixstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.mixstats div{border-top:1px solid var(--line);padding-top:8px}
+.mixstats b{display:block;font-size:22px;color:var(--ink);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.mixstats span{font-size:12.5px;color:var(--muted)}
+
+section.insights{margin-top:44px}
+.label{font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+section.insights h2{font-size:30px;font-weight:800;letter-spacing:-.8px;margin-bottom:6px}
+.intro{max-width:720px;margin-bottom:18px}
+.ins{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.in{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.in .n{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:1px}
+.in h3{font-size:18px;line-height:1.3}
+.in .big{font-size:34px;font-weight:800;color:var(--ink);letter-spacing:-1px;line-height:1}
+.in .big small{display:block;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:6px}
+.in p{font-size:14px}
+.in .so{margin-top:auto;font-size:13.5px;border-top:1px solid var(--line);padding-top:10px}
+.in .so b{color:var(--ink)}
+
+section.about{margin:44px 0 0;padding:28px 0 48px;border-top:1px solid var(--line);display:grid;grid-template-columns:1.3fr 1fr;gap:32px;font-size:14px}
+.about h3{font-size:16px;margin-bottom:8px}
+.about ul{padding-left:18px}
+.about li{margin-bottom:4px}
+details{margin-top:14px;font-size:13.5px}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+.tablewrap{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink);font-weight:600}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.empty{display:grid;place-items:center;height:100%;color:var(--muted);font-size:14px;text-align:center;padding:20px}
+
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi.gap{grid-column:1/-1}
+  .grid2,.ins,section.about{grid-template-columns:1fr}
+  h1{font-size:34px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../">Vaibhav <span>Jain</span></a>
+    <div class="navr">
+      <a href="#insights">Insights</a>
+      <a href="#about">Data &amp; method</a>
+      <a href="../#works">Portfolio</a>
+      <button class="theme" id="themeBtn" aria-label="Toggle dark mode">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <p class="kicker"><span class="dot"></span>Live dashboard · updated daily</p>
+    <h1>Why electricity costs more in Malmö than in Luleå</h1>
+    <p class="lede">Sweden's power market is split into four price zones, SE1 in the far north to SE4 in the south. This dashboard tracks their day-ahead prices, the generation mix behind them and the hours when power is cheapest.</p>
+    <p class="updated" id="updated">Loading data…</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Dashboard filters">
+    <span class="ctl-label">Day</span>
+    <div class="seg" id="daySeg">
+      <button data-day="today" aria-pressed="true">Today</button>
+      <button data-day="tomorrow" aria-pressed="false">Tomorrow</button>
+    </div>
+    <span class="ctl-label" style="margin-left:8px">Unit</span>
+    <div class="seg" id="unitSeg">
+      <button data-unit="ore" aria-pressed="true">öre/kWh</button>
+      <button data-unit="eur" aria-pressed="false">EUR/MWh</button>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Price through the day</h2>
+      <p class="sub" id="dayTitle">Day-ahead price per zone</p>
+      <div class="legend" id="zoneLegend"></div>
+      <div class="chartbox"><canvas id="dayChart" aria-label="Day-ahead price by hour for SE1 to SE4"></canvas></div>
+      <details>
+        <summary>Show as table</summary>
+        <div class="tablewrap" id="dayTable"></div>
+      </details>
+    </div>
+    <div class="card">
+      <h2>When is power cheap?</h2>
+      <p class="sub">Average price by hour of day, last 30 days</p>
+      <div class="seg zonepick" id="zoneSeg"></div>
+      <div class="cheap-callout" id="cheapCallout"></div>
+      <div class="chartbox" style="height:220px"><canvas id="hourChart" aria-label="Average price by hour of day"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>The north–south gap, day by day</h2>
+    <p class="sub" id="histSub">Daily average day-ahead price, last 90 days</p>
+    <div class="legend" id="zoneLegend2"></div>
+    <div class="chartbox tall"><canvas id="histChart" aria-label="Daily average price per zone"></canvas></div>
+  </div>
+
+  <div class="card full">
+    <h2>What Sweden ran on</h2>
+    <p class="sub" id="mixSub">Daily electricity generation by source, GWh per day</p>
+    <div class="legend" id="mixLegend"></div>
+    <div class="chartbox"><canvas id="mixChart" aria-label="Daily generation mix in Sweden"></canvas></div>
+    <div class="mixstats" id="mixStats"></div>
+  </div>
+
+  <section class="insights" id="insights">
+    <p class="label">Insights</p>
+    <h2>Three things the data says</h2>
+    <p class="intro">The numbers below recalculate every day from the latest data. The explanation is mine.</p>
+    <div class="ins" id="ins"></div>
+  </section>
+
+  <section class="about" id="about">
+    <div>
+      <h3>Data &amp; method</h3>
+      <ul>
+        <li><b>Prices:</b> Nord Pool day-ahead prices for SE1–SE4 via the free <a href="https://www.elprisetjustnu.se/elpris-api" target="_blank" rel="noopener">elprisetjustnu.se API</a>. Spot prices only, without VAT, grid fees or energy tax. Since October 2025 the market clears in 15-minute steps. Hourly values here are averages of those steps.</li>
+        <li><b>Generation:</b> net public generation for Sweden from <a href="https://energy-charts.info" target="_blank" rel="noopener">Energy-Charts</a> (Fraunhofer ISE, based on ENTSO-E Transparency data, CC BY 4.0). "Other" covers biomass, waste, gas and oil.</li>
+        <li><b>Refresh:</b> a GitHub Action fetches new data three times a day and commits small JSON files. The page itself is static HTML and JavaScript on GitHub Pages, with no server and no API keys.</li>
+        <li>Tomorrow's prices appear after Nord Pool publishes them, around 13:00 Swedish time.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>About this project</h3>
+      <p>Built by <a href="../">Vaibhav Jain</a>, MSc in energy (KTH and KU Leuven), as a hands-on look at the Swedish power market: zone pricing, flexibility and the case for storage.</p>
+      <p style="margin-top:10px"><a href="https://linkedin.com/in/vbhvjain" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/vbhvjain/vbhvjain.github.io/tree/main/nordic-power" target="_blank" rel="noopener">Source code</a> · <a href="../">Portfolio</a></p>
+      <p class="note">Not investment or trading advice. Data may be delayed or revised by the source.</p>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

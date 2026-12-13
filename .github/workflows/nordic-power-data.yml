@@ -1,0 +1,41 @@
+name: Update Nordic power data
+
+on:
+  schedule:
+    # 12:30 and 15:30 UTC: after Nord Pool publishes tomorrow's prices (~13:00 CET)
+    - cron: "30 12 * * *"
+    - cron: "30 15 * * *"
+    # early morning run so "today" is always fresh
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nordic-power-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch prices and generation mix
+        run: python .github/scripts/fetch_nordic_power.py
+      - name: Commit updated data
+        run: |
+          git config user.name "nordic-power-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nordic-power/data
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Update Nordic power data ($(date -u +%Y-%m-%dT%H:%MZ))"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
