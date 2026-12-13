@@ -138,7 +138,7 @@
     legend($("zoneLegend"), ZONES.map((z) => [z, ZCOL[z], CITY[z]]));
     const opts = baseOpts(UNIT[state.unit]);
     opts.plugins.tooltip.callbacks = { label: (c) => ` ${c.dataset.label}: ${fmt(c.parsed.y)} ${UNIT[state.unit]}` };
-    opts.scales.x.ticks.callback = function (v, i) { const l = labels[i]; return l && l.endsWith(":00") && (parseInt(l, 10) % 3 === 0) ? l : null; };
+    opts.scales.x.ticks.callback = function (v, i) { const l = labels[i]; const step = window.innerWidth < 600 ? 6 : 3; return l && l.endsWith(":00") && (parseInt(l, 10) % step === 0) ? l : null; };
     opts.scales.x.ticks.autoSkip = false;
     draw("dayChart", {
       type: "line",
@@ -174,7 +174,7 @@
     const opts = baseOpts(u);
     opts.interaction = { mode: "index", intersect: false };
     opts.plugins.tooltip.callbacks = { title: (c) => `${c[0].label}–${hh(c[0].dataIndex + 1)}`, label: (c) => ` Avg ${fmt(c.parsed.y)} ${u}` };
-    opts.scales.x.ticks.callback = (v, i) => (i % 3 === 0 ? hh(i) : null);
+    opts.scales.x.ticks.callback = (v, i) => (i % (window.innerWidth < 600 ? 6 : 3) === 0 ? hh(i) : null);
     opts.scales.x.ticks.autoSkip = false;
     draw("hourChart", {
       type: "bar",
@@ -278,7 +278,7 @@
         <div class="big">${ratio ? nf1.format(ratio) + "×" : "–"}<small>SE4 vs SE1, ${keys.length}-day average</small></div>
         <p>SE4 (Malmö) averaged <b>${fmt(se4)} ${u}</b> against <b>${fmt(se1)} ${u}</b> in SE1 (Luleå), and was more than 10% dearer on <b>${southDays} of ${keys.length} days</b>. Most hydro and wind sits in the north, while demand sits in the south, where Barsebäck and Ringhals 1–2 have closed. The north–south lines hit their limit, and SE4 imports prices from Germany, Denmark and Poland.</p>
         <p class="so"><b>So what:</b> where you build matters. Cheap power draws industry like green steel and data centres north. Grid upgrades, local supply and storage are worth the most in the south.</p></div>` +
-      `<div class="in"><div class="n">02 · TIMING</div><h3>The same kilowatt-hour costs more at 18:00</h3>
+      `<div class="in"><div class="n">02 · TIMING</div><h3>The same kilowatt-hour costs more at ${peak ? hh(peak.i) : "18:00"}</h3>
         <div class="big">${cheap && peak && cheap.m > 0 ? nf1.format(peak.m / cheap.m) + "×" : "–"}<small>SE3 evening peak vs cheapest hours</small></div>
         <p>Over the last ${n} days in SE3, ${cheap ? hh(cheap.i) + "–" + hh(cheap.i + 3) : "night"} averaged <b>${cheap ? fmt(cheap.m) : "–"} ${u}</b> and ${peak ? hh(peak.i) + "–" + hh(peak.i + 3) : "the peak"} averaged <b>${peak ? fmt(peak.m) : "–"} ${u}</b>.${saving != null ? ` Moving 10 kWh a day of EV charging into the cheap hours saves about <b>${nf0.format(saving)} kr a month</b> on spot price alone.` : ""}</p>
         <p class="so"><b>So what:</b> the average daily gap between the highest and lowest price in SE4 was <b>${fmt(spread)} ${u}</b>. That spread is what pays for batteries, smart charging and demand response.</p></div>` +
@@ -303,6 +303,8 @@
     try { localStorage.setItem("vj-theme", t); } catch (e) {}
     if (P) renderAll();
   });
+
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => P && renderAll(), 250); });
 
   /* ---------- load ---------- */
   const bust = "?v=" + Math.floor(Date.now() / 6e5);
