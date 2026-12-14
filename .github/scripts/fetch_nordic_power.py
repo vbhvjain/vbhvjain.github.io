@@ -212,7 +212,9 @@ def update_generation(today):
 
 
 # ---------------------------------------------------------------- neighbours
-NEIGHBOURS = {"DE-LU": "Germany", "FI": "Finland", "DK2": "Denmark East"}
+# Only zones whose data energy-charts publishes under CC BY are kept (Finland/Norway are
+# "private and internal use only" there, so they are skipped on a public site).
+NEIGHBOURS = {"DE-LU": "Germany", "DK2": "Denmark East", "DK1": "Denmark West", "PL": "Poland"}
 
 
 def parse_price_series(js):
@@ -242,7 +244,7 @@ def parse_price_series(js):
 def update_neighbours(today):
     path = os.path.join(OUT_DIR, "neighbours.json")
     data = load(path, {})
-    zones = data.get("zones", {})
+    zones = {k: v for k, v in data.get("zones", {}).items() if k in NEIGHBOURS}
     start = today - timedelta(days=PRICE_DAYS - 1)
     end = today + timedelta(days=1)
     for i, (bzn, name) in enumerate(NEIGHBOURS.items()):
@@ -254,7 +256,12 @@ def update_neighbours(today):
         merged = dict(old.get("days", {}))
         merged.update({k: v for k, v in days.items() if sum(x is not None for x in v) >= 20})
         merged = {k: v for k, v in sorted(merged.items()) if start.isoformat() <= k <= end.isoformat()}
-        zones[bzn] = {"name": name, "license": lic or old.get("license"), "days": merged}
+        lic = lic or old.get("license") or ""
+        if "CC BY" not in lic:
+            zones.pop(bzn, None)
+            print(f"neighbour {bzn}: skipped, license not open: {lic[:60]!r}")
+            continue
+        zones[bzn] = {"name": name, "license": lic, "days": merged}
         print(f"neighbour {bzn}: {len(merged)} days, license={lic!r}")
     out = {
         "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
