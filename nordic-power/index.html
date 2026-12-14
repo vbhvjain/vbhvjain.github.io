@@ -21,14 +21,14 @@ document.documentElement.setAttribute('data-theme',t)})();
   --line:#E2DED5; --grid:#EEEBE4; --accent:#2F6B4F; --accent-soft:#E6EFE9; --sand:#EDE7DA;
   --shadow:rgba(24,39,31,.06);
   /* data colours: categorical slots in fixed order */
-  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647; --seq-hi:#1757ac;
   --muted-bar:#D6D2C8;
 }
 :root[data-theme="dark"]{
   --bg:#121815; --surface:#1A221E; --ink:#ECF2EE; --body:#C3CEC7; --muted:#8E9B93;
   --line:#2B3630; --grid:#232D28; --accent:#6FBF94; --accent-soft:#1F3328; --sand:#24302A;
   --shadow:rgba(0,0,0,.35);
-  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --seq-hi:#84b9f3;
   --muted-bar:#34413A;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -125,7 +125,77 @@ th{color:var(--ink);font-weight:600}
 .note{font-size:12.5px;color:var(--muted);margin-top:10px}
 .empty{display:grid;place-items:center;height:100%;color:var(--muted);font-size:14px;text-align:center;padding:20px}
 
+
+.datepick{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;color-scheme:light}
+:root[data-theme="dark"] .datepick{color-scheme:dark}
+.datepick.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.rowhead{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--body);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip i{width:12px;height:3px;border-radius:2px;display:inline-block}
+.chip.ghost[aria-pressed="false"]{opacity:.55}
+.chip.ghost[aria-pressed="false"] i{opacity:.4}
+.chip.ghost[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
+.hint{font-size:12.5px;color:var(--muted)}
+.legend button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:2px 0}
+.legend button[aria-pressed="false"]{opacity:.4;text-decoration:line-through}
+
+/* planner */
+.planner>div,.gapgrid>div,.month>*{min-width:0}
+.planner{display:grid;grid-template-columns:1fr 1.25fr;gap:24px;align-items:start}
+.pl-step{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:14px 0 8px}
+.pl-step:first-child{margin-top:0}
+.custom{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px;align-items:center}
+.custom label{display:flex;gap:8px;align-items:center}
+.custom input[type=range]{accent-color:var(--accent);width:120px}
+.custom input[type=number]{width:70px;font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.result{background:var(--accent-soft);border-radius:14px;padding:16px 18px;color:var(--ink)}
+.result .when{font-size:28px;font-weight:800;letter-spacing:-.8px;line-height:1.1}
+.result .when small{display:block;font-size:13px;font-weight:600;color:var(--body);letter-spacing:0;margin-top:4px}
+.result .cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.result .cmp div{background:var(--surface);border-radius:10px;padding:8px 10px}
+.result .cmp b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.result .cmp span{font-size:12px;color:var(--muted)}
+.strip{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:14px}
+.strip button{height:38px;border:0;border-radius:4px;cursor:pointer;position:relative;padding:0}
+.strip button.win{outline:2px solid var(--ink);outline-offset:-1px;z-index:1}
+.strip button.mine{box-shadow:inset 0 -4px 0 var(--s2)}
+.strip-axis{display:grid;grid-template-columns:repeat(24,1fr);font-size:10.5px;color:var(--muted);margin-top:4px}
+.strip-axis span:nth-child(3n+2),.strip-axis span:nth-child(3n+3){visibility:hidden}
+.scale{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-top:8px}
+.scale i{flex:0 0 120px;height:8px;border-radius:4px}
+
+/* gap explainer */
+.gapgrid{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.corridor svg{width:100%;height:auto;display:block}
+.corridor .node{cursor:pointer}
+.corridor .node rect{transition:stroke-width .15s}
+.corridor .node:hover rect,.corridor .node.sel rect{stroke-width:3}
+.corridor text{font-family:Inter,system-ui,sans-serif}
+.zoneinfo{background:var(--sand);border-radius:12px;padding:14px 16px;font-size:14px;margin-bottom:14px;color:var(--ink)}
+.zoneinfo h3{font-size:16px;margin-bottom:4px}
+.zoneinfo ul{padding-left:18px;margin-top:6px;color:var(--body)}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.why div{border-top:2px solid var(--line);padding-top:8px;font-size:13.5px}
+.why b{display:block;color:var(--ink);margin-bottom:2px}
+
+/* monthly */
+.month{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+.mlist{list-style:none;display:grid;gap:10px}
+.mlist li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:14px}
+.mlist b{color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+textarea.post{width:100%;min-height:230px;font:inherit;font-size:13.5px;line-height:1.5;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
+.btn{border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:999px;cursor:pointer;margin-top:10px}
+.btn:hover{background:var(--accent);color:#fff}
+.in .go{font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;background:none;border:0;padding:0;text-align:left;font-family:inherit}
+.flash{animation:flash 1.2s ease}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 1px 2px var(--shadow)}}
+
 @media (max-width:900px){
+  .planner,.gapgrid,.month{grid-template-columns:1fr}
+  .corridor{max-width:320px;margin:0 auto}
+  .why{grid-template-columns:1fr}
   .kpis{grid-template-columns:repeat(2,1fr)}
   .kpi.gap{grid-column:1/-1}
   .grid2,.ins,section.about{grid-template-columns:1fr}
@@ -133,6 +203,8 @@ th{color:var(--ink);font-weight:600}
 }
 @media (max-width:600px){
   .navr a.hide-sm{display:none}
+  .strip button{height:30px}
+  .result .cmp{grid-template-columns:1fr 1fr}
   .brand{white-space:nowrap}
   h1{font-size:30px}
 }
@@ -168,6 +240,7 @@ th{color:var(--ink);font-weight:600}
       <button data-day="today" aria-pressed="true">Today</button>
       <button data-day="tomorrow" aria-pressed="false">Tomorrow</button>
     </div>
+    <input type="date" class="datepick" id="datePick" aria-label="Pick any day">
     <span class="ctl-label" style="margin-left:8px">Unit</span>
     <div class="seg" id="unitSeg">
       <button data-unit="ore" aria-pressed="true">öre/kWh</button>
@@ -178,7 +251,7 @@ th{color:var(--ink);font-weight:600}
   <div class="kpis" id="kpis"></div>
 
   <div class="grid2">
-    <div class="card">
+    <div class="card" id="dayCard">
       <h2>Price through the day</h2>
       <p class="sub" id="dayTitle">Day-ahead price per zone</p>
       <div class="legend" id="zoneLegend"></div>
@@ -197,19 +270,92 @@ th{color:var(--ink);font-weight:600}
     </div>
   </div>
 
-  <div class="card full">
-    <h2>The north–south gap, day by day</h2>
-    <p class="sub" id="histSub">Daily average day-ahead price, last 90 days</p>
+
+  <div class="card full" id="planCard">
+    <div class="rowhead">
+      <div><h2>Plan your power use</h2>
+      <p class="sub" id="planSub">Find the cheapest time to run something</p></div>
+    </div>
+    <div class="planner">
+      <div>
+        <div class="pl-step">1. Your zone</div>
+        <div class="chips" id="planZone"></div>
+        <div class="pl-step">2. What do you want to run?</div>
+        <div class="chips" id="planApp"></div>
+        <div class="custom" id="planCustom">
+          <label>Runs for <input type="range" id="planHours" min="1" max="8" step="1"> <b id="planHoursV"></b></label>
+          <label>Uses <input type="number" id="planKwh" min="0.1" max="100" step="0.1"> kWh</label>
+        </div>
+        <div class="pl-step">3. Or tap an hour to try your own start time</div>
+        <p class="hint">The stronger the blue, the higher the price. The outlined hours are the cheapest window.</p>
+      </div>
+      <div>
+        <div class="result" id="planResult"></div>
+      </div>
+    </div>
+    <div class="strip" id="planStrip" role="group" aria-label="Hourly prices, tap to choose a start hour"></div>
+    <div class="strip-axis" id="planAxis"></div>
+    <div class="scale"><span id="scaleLo"></span><i id="scaleBar"></i><span id="scaleHi"></span></div>
+    <p class="note">Spot price only. Your real bill also has grid fees, energy tax and VAT, which are mostly the same every hour, so the cheapest hour stays the cheapest.</p>
+  </div>
+
+  <div class="card full" id="gapCard">
+    <h2>Why the south pays more</h2>
+    <p class="sub" id="gapSub">Tap a zone on the map to see what drives its price</p>
+    <div class="gapgrid">
+      <div class="corridor" id="corridor"></div>
+      <div>
+        <div class="zoneinfo" id="zoneInfo"></div>
+        <div class="rowhead">
+          <div class="chips" id="gapPick"></div>
+          <div class="chips" id="gapRange"></div>
+        </div>
+        <div class="chartbox" style="height:240px;margin-top:12px"><canvas id="gapChart" aria-label="Daily price gap between zones"></canvas></div>
+      </div>
+    </div>
+    <div class="why">
+      <div><b>1. Power is made in the north</b>Most of Sweden's hydro and much of its wind is in SE1 and SE2.</div>
+      <div><b>2. People live in the south</b>Stockholm, Göteborg and Malmö use most of the power, and two southern nuclear sites (Barsebäck, Ringhals 1–2) have closed.</div>
+      <div><b>3. The wires are full</b>When north–south lines hit their limit, prices split. SE4 then trades closer to Germany and Denmark.</div>
+    </div>
+  </div>
+
+  <div class="card full" id="histCard">
+    <div class="rowhead">
+      <div><h2>Every day, every zone</h2>
+      <p class="sub" id="histSub">Daily average day-ahead price</p></div>
+      <div class="chips" id="histRange"></div>
+    </div>
     <div class="legend" id="zoneLegend2"></div>
+    <div class="chips" id="nbPick" style="margin-bottom:10px"></div>
+    <p class="hint" style="margin-bottom:6px">Tap a zone to hide it. Tap any day on the chart to see its prices hour by hour above.</p>
     <div class="chartbox tall"><canvas id="histChart" aria-label="Daily average price per zone"></canvas></div>
   </div>
 
-  <div class="card full">
-    <h2>What Sweden ran on</h2>
-    <p class="sub" id="mixSub">Daily electricity generation by source, GWh per day</p>
+  <div class="card full" id="mixCard">
+    <div class="rowhead">
+      <div><h2>What Sweden ran on</h2>
+      <p class="sub" id="mixSub">Daily electricity generation by source, GWh per day</p></div>
+      <div class="chips"><span class="chips" id="mixMode"></span><span class="chips" id="mixRange"></span></div>
+    </div>
     <div class="legend" id="mixLegend"></div>
     <div class="chartbox"><canvas id="mixChart" aria-label="Daily generation mix in Sweden"></canvas></div>
     <div class="mixstats" id="mixStats"></div>
+  </div>
+
+  <div class="card full" id="monthCard">
+    <div class="rowhead">
+      <div><h2>Month in review</h2>
+      <p class="sub">Written automatically from the data. Pick a month.</p></div>
+      <div class="chips" id="monthPick"></div>
+    </div>
+    <div class="month">
+      <ul class="mlist" id="monthList"></ul>
+      <div>
+        <textarea class="post" id="monthPost" aria-label="Ready-to-post summary"></textarea>
+        <button class="btn" id="copyPost">Copy as LinkedIn post</button> <span class="hint" id="copyMsg"></span>
+      </div>
+    </div>
   </div>
 
   <section class="insights" id="insights">
@@ -225,6 +371,8 @@ th{color:var(--ink);font-weight:600}
       <ul>
         <li><b>Prices:</b> Nord Pool day-ahead prices for SE1–SE4 via the free <a href="https://www.elprisetjustnu.se/elpris-api" target="_blank" rel="noopener">elprisetjustnu.se API</a>. Spot prices only, without VAT, grid fees or energy tax. Since October 2025 the market clears in 15-minute steps. Hourly values here are averages of those steps.</li>
         <li><b>Generation:</b> net public generation for Sweden from <a href="https://energy-charts.info" target="_blank" rel="noopener">Energy-Charts</a> (Fraunhofer ISE, based on ENTSO-E Transparency data, CC BY 4.0). "Other" covers biomass, waste, gas and oil.</li>
+        <li><b>Neighbours:</b> day-ahead prices for Germany, Denmark and Poland from Energy-Charts (CC BY 4.0, Bundesnetzagentur | SMARD.de). Finland and Norway are left out because their data there is licensed for private use only.</li>
+        <li><b>CO₂ estimate:</b> generation mix times IPCC AR5 median life-cycle factors (g CO₂e/kWh): hydro 24, nuclear 12, wind 11, solar 41, other 230 (mostly biomass). Production-based, imports not included, so treat it as an estimate.</li>
         <li><b>Refresh:</b> a GitHub Action fetches new data three times a day and commits small JSON files. The page itself is static HTML and JavaScript on GitHub Pages, with no server and no API keys.</li>
         <li>Tomorrow's prices appear after Nord Pool publishes them, around 13:00 Swedish time.</li>
       </ul>
