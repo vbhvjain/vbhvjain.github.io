@@ -211,9 +211,67 @@ def update_generation(today):
     return out
 
 
+# ---------------------------------------------------------------- neighbours
+NEIGHBOURS = {"DE-LU": "Germany", "FI": "Finland", "DK2": "Denmark East"}
+
+
+def parse_price_series(js):
+    """energy-charts /price (v1 columnar or v2 envelope) -> (license, {date: [24 hourly EUR/MWh]})."""
+    if not js:
+        return None, {}
+    lic = js.get("license_info") or js.get("license")
+    if isinstance(lic, dict):
+        lic = lic.get("name") or lic.get("text") or json.dumps(lic)
+    pts = []
+    if "unix_seconds" in js and "price" in js:
+        pts = [(datetime.fromtimestamp(t, TZ), v) for t, v in zip(js["unix_seconds"], js["price"])]
+    elif "data" in js:
+        for row in js["data"]:
+            vals = [v for v in row.get("values", {}).values() if v is not None]
+            pts.append((datetime.fromisoformat(row["timestamp"]).astimezone(TZ), vals[0] if vals else None))
+    buckets = defaultdict(lambda: defaultdict(list))
+    for t, v in pts:
+        if v is not None:
+            buckets[t.date().isoformat()][t.hour].append(v)
+    days = {}
+    for d, hrs in buckets.items():
+        days[d] = [round(sum(hrs[h]) / len(hrs[h]), 2) if hrs.get(h) else None for h in range(24)]
+    return lic, days
+
+
+def update_neighbours(today):
+    path = os.path.join(OUT_DIR, "neighbours.json")
+    data = load(path, {})
+    zones = data.get("zones", {})
+    start = today - timedelta(days=PRICE_DAYS - 1)
+    end = today + timedelta(days=1)
+    for i, (bzn, name) in enumerate(NEIGHBOURS.items()):
+        if i:
+            time.sleep(35)  # energy-charts allows ~2 price requests per minute
+        url = f"https://api.energy-charts.info/price?bzn={bzn}&start={start.isoformat()}&end={end.isoformat()}"
+        lic, days = parse_price_series(get_json(url, tries=3, wait=40))
+        old = zones.get(bzn, {})
+        merged = dict(old.get("days", {}))
+        merged.update({k: v for k, v in days.items() if sum(x is not None for x in v) >= 20})
+        merged = {k: v for k, v in sorted(merged.items()) if start.isoformat() <= k <= end.isoformat()}
+        zones[bzn] = {"name": name, "license": lic or old.get("license"), "days": merged}
+        print(f"neighbour {bzn}: {len(merged)} days, license={lic!r}")
+    out = {
+        "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+        "unit": "EUR/MWh",
+        "source": "Energy-Charts / Fraunhofer ISE (day-ahead, per-zone license as given)",
+        "zones": zones,
+    }
+    save(path, out)
+
+
 if __name__ == "__main__":
     today = datetime.now(TZ).date()
     if len(sys.argv) > 1:
         today = date.fromisoformat(sys.argv[1])
     update_prices(today)
     update_generation(today)
+    try:
+        update_neighbours(today)
+    except Exception as e:  # neighbours are a nice-to-have; never fail the run
+        print(f"WARN: neighbours failed: {e}", file=sys.stderr)

@@ -2,11 +2,11 @@ name: Update Nordic power data
 
 on:
   schedule:
-    # 12:30 and 15:30 UTC: after Nord Pool publishes tomorrow's prices (~13:00 CET)
-    - cron: "30 12 * * *"
-    - cron: "30 15 * * *"
+    # 12:37 and 15:47 UTC: after Nord Pool publishes tomorrow's prices (~13:00 CET)
+    - cron: "37 12 * * *"
+    - cron: "47 15 * * *"
     # early morning run so "today" is always fresh
-    - cron: "15 4 * * *"
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
