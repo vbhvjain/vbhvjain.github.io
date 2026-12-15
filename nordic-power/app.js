@@ -12,11 +12,11 @@
   const CO2 = { Hydro: 24, Nuclear: 12, Wind: 11, Solar: 41, Other: 230 }; // IPCC AR5 median, g CO2e/kWh
   const UNIT = { ore: "öre/kWh", eur: "EUR/MWh" };
   const APPS = [
-    { id: "ev", name: "EV charging", kwh: 22, h: 6, icon: "🚗" },
-    { id: "wash", name: "Washing machine", kwh: 1.0, h: 2, icon: "🧺" },
-    { id: "dish", name: "Dishwasher", kwh: 1.2, h: 2, icon: "🍽️" },
-    { id: "sauna", name: "Sauna", kwh: 9, h: 1, icon: "🧖" },
-    { id: "custom", name: "Custom", kwh: 5, h: 3, icon: "⚙️" },
+    { id: "ev", name: "EV charging", kwh: 22, h: 6 },
+    { id: "wash", name: "Washing machine", kwh: 1.0, h: 2 },
+    { id: "dish", name: "Dishwasher", kwh: 1.2, h: 2 },
+    { id: "sauna", name: "Sauna", kwh: 9, h: 1 },
+    { id: "custom", name: "Custom", kwh: 5, h: 3 },
   ];
   const ZINFO = {
     SE1: { t: "SE1 · Luleå, far north", p: ["Huge hydro on the Lule and Skellefte rivers, plus fast-growing wind.", "Few people, so it makes far more power than it uses.", "Cheap power is why green steel (Stegra in Boden, HYBRIT) is being built here."] },
@@ -63,11 +63,8 @@
     const r = resolveDays();
     return state.day === "tomorrow" && r.tomorrow ? r.tomorrow : r.today;
   }
-  function daySeries(key, z) {
-    const det = P.detail && P.detail[key] && P.detail[key][z];
-    if (det && det.length) return det.map((r) => ({ label: r[0], v: state.unit === "ore" ? r[1] : r[2] }));
-    return P.days[key][z][state.unit].map((v, h) => ({ label: hh(h), v }));
-  }
+  // hourly averages of the 15-minute prices: cleaner to read than 96 steps a day
+  function daySeries(key, z) { return P.days[key][z][state.unit].map((v, h) => ({ label: hh(h), v })); }
   function hourly(key, z, unit) { const d = P.days[key]; return d && d[z] ? d[z][unit || state.unit] : null; }
   const dailyAvg = (key, z, unit) => { const h = hourly(key, z, unit); return h ? mean(h) : null; };
   // EUR/MWh -> öre/kWh with that day's exchange rate (taken from the SE3 data)
@@ -172,7 +169,7 @@
       <div class="v">${gap >= 0 ? "+" : ""}${fmt(gap)}<span class="u">${u}</span></div>
       <div class="r">SE4 minus SE1, daily average${ratio && ratio > 1.15 ? ` · SE4 is ${nf1.format(ratio)}× SE1` : ""}</div></div>`;
     $("kpis").innerHTML = html;
-    $("dayTitle").textContent = `${weekday(key)} ${prettyDate(key, true)}, day-ahead price per zone (${u})`;
+    $("dayTitle").textContent = `${weekday(key)} ${prettyDate(key, true)}, hourly average day-ahead price per zone (${u})`;
   }
 
   function renderDayChart() {
@@ -181,8 +178,9 @@
     const opts = baseOpts(UNIT[state.unit]);
     opts.plugins.tooltip.callbacks = { label: (c) => ` ${c.dataset.label}: ${fmt(c.parsed.y)} ${UNIT[state.unit]}` };
     opts.scales.x.ticks.autoSkip = false;
-    opts.scales.x.ticks.callback = (v, i) => { const l = labels[i], step = window.innerWidth < 600 ? 6 : 3; return l && l.endsWith(":00") && parseInt(l, 10) % step === 0 ? l : null; };
-    draw("dayChart", { type: "line", data: { labels, datasets: ZONES.map((z, i) => lineDs(z, series[i].map((x) => x.v), ZCOL[z], { stepped: "before" })) }, options: opts });
+    opts.scales.x.ticks.callback = (v, i) => (i % (window.innerWidth < 600 ? 6 : 3) === 0 ? labels[i] : null);
+    opts.plugins.tooltip.callbacks.title = (c) => `${labels[c[0].dataIndex]}–${hh(c[0].dataIndex + 1)}`;
+    draw("dayChart", { type: "line", data: { labels, datasets: ZONES.map((z, i) => lineDs(z, series[i].map((x) => x.v), ZCOL[z], { tension: 0.35, cubicInterpolationMode: "monotone" })) }, options: opts });
     let t = `<table><thead><tr><th>Hour</th>${ZONES.map((z) => `<th>${z}</th>`).join("")}</tr></thead><tbody>`;
     for (let h = 0; h < 24; h++) t += `<tr><td>${hh(h)}</td>${ZONES.map((z) => `<td>${fmt((hourly(key, z) || [])[h])}</td>`).join("")}</tr>`;
     $("dayTable").innerHTML = t + `</tbody></table><p class="note">Hourly averages in ${UNIT[state.unit]}.</p>`;
@@ -220,7 +218,7 @@
     $("planSub").innerHTML = isTomorrow ? `Using <b>tomorrow's</b> prices (${weekday(key)} ${prettyDate(key)}), already published by Nord Pool.`
       : `Using prices for <b>${weekday(key)} ${prettyDate(key)}</b>.` + (!r.tomorrow && !state.pick ? " Tomorrow's prices arrive around 13:00." : "");
     chips($("planZone"), ZONES.map((x) => [x, `${x} ${CITY[x]}`]), z, (v) => { state.planZone = v; state.myStart = null; renderPlanner(); });
-    chips($("planApp"), APPS.map((a) => [a.id, `${a.icon} ${a.name}`]), app.id, (v) => { state.app = v; state.myStart = null; renderPlanner(); });
+    chips($("planApp"), APPS.map((a) => [a.id, a.name]), app.id, (v) => { state.app = v; state.myStart = null; renderPlanner(); });
     $("planCustom").style.display = app.id === "custom" ? "flex" : "none";
     $("planHours").value = state.custom.h; $("planHoursV").textContent = state.custom.h + " h"; $("planKwh").value = state.custom.kwh;
 
@@ -235,7 +233,7 @@
     const kr = (b) => (b ? (b.m * kwh) / 100 : null);
     if (best && worst) {
       const save = kr(worst) - kr(best), pct = kr(worst) > 0 ? Math.round((save / kr(worst)) * 100) : 0;
-      $("planResult").innerHTML = `<div class="when">Start at ${hh(best.i)}<small>${app.icon} ${esc(app.name)}, ${nf1.format(kwh)} kWh over ${H} h · done by ${hh(best.i + H)}${best.i + H > 24 ? " next day" : ""} · avg ${fmt(best.m)} öre/kWh</small></div>
+      $("planResult").innerHTML = `<div class="when">Start at ${hh(best.i)}<small>${esc(app.name)}, ${nf1.format(kwh)} kWh over ${H} h · done by ${hh(best.i + H)}${best.i + H > 24 ? " next day" : ""} · avg ${fmt(best.m)} öre/kWh</small></div>
         <div class="cmp">
           <div><b>${nf2.format(kr(best))} kr</b><span>at the best time</span></div>
           <div><b>${nf2.format(kr(worst))} kr</b><span>at the worst time (${hh(worst.i)})</span></div>
