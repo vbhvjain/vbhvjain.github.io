@@ -1135,6 +1135,29 @@ body{background:radial-gradient(ellipse at 85% -5%,#fff4c2 0,transparent 40%),li
 .tut-dot{position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#ffc21a;box-shadow:0 0 0 0 #ffc21a99;animation:tutDot 1s infinite;pointer-events:none}@keyframes tutDot{70%{box-shadow:0 0 0 16px #ffc21a00}}
 .nstep{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #e3dcff;border-radius:16px;padding:10px 14px;margin:0 0 10px;box-shadow:0 4px 0 #ece6ff}.nstep .ns-ic{font-size:30px}.nstep small{display:block;color:#7c4dff;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.nstep p{margin:2px 0 0;font-weight:700}.nstep .ns-show{margin-left:auto;border:2px solid #7c4dff;color:#7c4dff;background:#fff;border-radius:12px;padding:8px 14px;font:800 15px Nunito,sans-serif;cursor:pointer;white-space:nowrap}
 .w1back{margin-right:8px}.brief-win{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.brief-win span{background:#eef9f0;border:2px solid #9ad7a8;border-radius:12px;padding:6px 10px;font-weight:800}
+.ur-btns{display:inline-flex;gap:4px;margin:0 6px}.ur-btns button{padding:6px 10px;border-radius:10px;border:1px solid #cfd8dc;background:#fff;font-weight:700;cursor:pointer}.ur-btns button:disabled{opacity:.4;cursor:default}
+.ask-mira{background:#fff3e0!important;border-color:#ffb74d!important;font-weight:800}
+.am-body{max-height:56vh;overflow:auto;text-align:left;font-size:14px}.am-body h3{margin:12px 0 4px;font-size:15px}.am-body ul,.am-body ol{margin:4px 0 4px 18px;padding:0}.am-body li{margin:4px 0}
+.am-wires li i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}.am-goals li.no b{color:#c62828}.am-goals li.ok b{color:#2e7d32}.am-goals{list-style:none;margin-left:0!important}
+.am-plan li{background:#f1f8e9;border-radius:10px;padding:8px 10px;margin:6px 0}.am-plan li p{margin:0 0 2px}.am-plan .ev-btn{margin-top:6px}.am-facts{background:#eef6ff;border-radius:10px;padding:8px 10px;font-size:13px}
+.am-ask{display:flex;gap:6px;margin-top:12px}.am-ask input{flex:1;padding:8px 10px;border-radius:10px;border:1px solid #cfd8dc;font:inherit}.am-a{margin-top:8px;background:#fffde7;border-radius:10px;padding:0 10px}.am-a:not(:empty){padding:8px 10px}
+.tt{position:fixed;inset:0;z-index:9000;overflow:hidden;background:#3a7bd5;display:flex;align-items:center;justify-content:center;transition:opacity .6s,transform .6s}.tt.out{opacity:0;transform:scale(1.06);pointer-events:none}
+body.tt-on{overflow:hidden}.tt-svg{position:absolute;inset:0;width:100%;height:100%}
+.tt-blades{animation:ttSpin 3.2s linear infinite}.tt-tur:nth-child(odd) .tt-blades{animation-duration:4s}@keyframes ttSpin{to{transform:rotate(360deg)}}
+.tt-sunrays{animation:ttSpin 60s linear infinite}.tt-cloud{animation:ttDrift 40s linear infinite}.tt-cloud.c2{animation-duration:55s}@keyframes ttDrift{from{transform:translateX(-300px)}to{transform:translateX(1300px)}}
+.tt-car{animation:ttDrive 9s linear infinite}@keyframes ttDrive{0%{transform:translate(-80px,462px)}50%{transform:translate(600px,458px)}100%{transform:translate(1280px,450px)}}
+.tt-in{position:relative;text-align:center;padding:24px 28px 30px;margin-top:-9vh;max-width:760px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.45);border-radius:28px;box-shadow:0 20px 60px rgba(20,40,90,.25);animation:ttIn .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ttIn{from{opacity:0;transform:translateY(30px) scale(.92)}}
+.tt-kids{display:flex;justify-content:center;gap:18px;margin:-70px 0 6px}.tt-kids img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.25);animation:ttBob 3s ease-in-out infinite}.tt-kids img+img{animation-delay:-1.5s}@keyframes ttBob{50%{transform:translateY(-8px)}}
+.tt-logo{margin:4px 0 0;font:900 clamp(40px,7vw,78px)/1 Nunito,sans-serif;color:#fff;letter-spacing:-1px;text-shadow:0 4px 0 #1b5e20,0 10px 24px rgba(0,0,0,.3)}.tt-logo .up{color:#ffd23f;text-shadow:0 4px 0 #e65100,0 10px 24px rgba(0,0,0,.3)}
+.tt-tag{margin:10px 0 4px;font:900 15px Nunito,sans-serif;letter-spacing:6px;color:#fff;opacity:.95}.tt-sub{margin:0 0 10px;color:#fff;font:700 16px Nunito,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.tt-stats{display:inline-block;margin:4px 0 8px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.85);color:#1b3a57;font:700 14px Nunito,sans-serif}
+.tt-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}.tt-play{font:900 26px Nunito,sans-serif;padding:14px 46px;border-radius:99px;border:0;color:#fff;background:linear-gradient(#43d17a,#1fa85a);box-shadow:0 6px 0 #127a3e,0 12px 24px rgba(0,0,0,.25);cursor:pointer;animation:ttPulse 2s ease-in-out infinite}@keyframes ttPulse{50%{transform:scale(1.05)}}
+.tt-play:active{transform:translateY(4px);box-shadow:0 2px 0 #127a3e}.tt-sec{font:800 16px Nunito,sans-serif;padding:12px 20px;border-radius:99px;border:2px solid #fff;background:rgba(255,255,255,.85);color:#1b3a57;cursor:pointer}
+.tt-snd{position:absolute;top:12px;right:14px;border:0;background:rgba(255,255,255,.8);border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}
+.tt-credit{position:absolute;bottom:10px;left:0;right:0;text-align:center;font:800 13px Nunito,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}.tt-credit a{color:#fff;text-decoration:underline}
+.ws-share{display:block;margin:0 auto 12px;padding:8px 16px;border-radius:99px;border:2px solid #ffb74d;background:#fff3e0;font:800 14px Nunito,sans-serif;cursor:pointer}
+@media (max-width:600px){.tt-in{margin:0 12px;padding:20px 14px}.tt-kids img{width:72px;height:72px}.tt-play{font-size:22px;padding:12px 34px}}
 </style>
 </head>
 <body>
@@ -1250,7 +1273,6 @@ body{background:radial-gradient(ellipse at 85% -5%,#fff4c2 0,transparent 40%),li
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 
 <div id="profileStatus" role="status"></div>
-<footer class="fgl-credit">Designed by <a href="https://linkedin.com/in/vbhvjain" target="_blank" rel="noopener">Vaibhav Jain</a> · Built with Claude</footer>
 <dialog class="player-dialog" id="playerDialog" aria-labelledby="playerHeading">
   <form class="player-form" id="playerForm">
     <header><h2 id="playerHeading">Create your player</h2><button class="player-close" id="playerClose" type="button">Close</button></header>
@@ -11123,7 +11145,7 @@ EV_M.push(
 {id:'scoot', ch:0, type:'vb', title:'Pune Commuter Scooter', place:'Pune, India', veh:'scooter', grid:'IN',
  story:'Mira\'s first customer is Priya, a nurse who rides 40 km a day through Pune traffic. Petrol costs her ₹3,000 a month. Build her an e-scooter that keeps up on the ring road and is cheap enough to buy.',
  cyc:{v:35,avg:22,stops:2,climb:5,temp:32}, accV:40, dayKm:40, days:300, ratio:[6,12,8], cells:'lfp nmc c21700 na pb', vHint:48,
- goals:[['range','min',80],['top','min',70],['acc','max',6],['cost','max',1300]], stars:[['cost','max',1050],['mass','max',185]],
+ goals:[['range','min',70],['top','min',65],['acc','max',7],['cost','max',1450]], stars:[['cost','max',1050],['mass','max',185]],
  learn:['Series cells add volts, parallel cells add amp-hours','The controller\'s voltage window must fit the pack from full to empty','Hub motor or mid-drive: torque, speed and gearing'],
  tip:'Start with the battery. A 48 V controller accepts about 38–63 V, so count how many cells in series fit that window from empty to full.',
  expl:['chem','bms','motor','pwm'],
@@ -12271,18 +12293,20 @@ function fglShareCard(o){
   g.fillStyle = '#ffd23f'; g.font = '800 90px Nunito,sans-serif'; g.fillText('★'.repeat(o.stars)+'☆'.repeat(3-o.stars), 70, y+120);
   g.fillStyle = '#fff'; g.font = '700 38px Nunito,sans-serif'; g.fillText(o.line||'', 70, y+190);
   g.font = '700 28px Nunito,sans-serif'; g.fillText(`${o.name||'A Future Green Leader'} · ${new Date().toLocaleDateString('en-GB')}`, 70, 585);
-  g.textAlign = 'right'; g.fillText('Designed by Vaibhav Jain · Built with Claude', 1140, 585);
+  g.textAlign = 'right'; g.fillText('Designed by Vaibhav · Built with Claude', 1140, 585);
   return cv;
 }
 async function fglShare(o){
-  const cv = fglShareCard(o), text = `I just finished "${o.title}" in PowerUp Planet: ${'★'.repeat(o.stars)} ${o.line||''} Play it: ${location.href.split('#')[0]}`;
+  const cv = fglShareCard(o), url = location.href.split('#')[0], text = o.text || `I just finished "${o.title}" in PowerUp Planet: ${'★'.repeat(o.stars)} ${o.line||''} Play it: ${url}`;
   const blob = await new Promise(r=>cv.toBlob(r,'image/png'));
-  modal(`<h2>Share your result</h2><img src="${cv.toDataURL('image/png')}" alt="Result card" style="width:100%;border-radius:14px"><p class="small">${escapeHtml(text)}</p><div class="exb"><button class="big" id="shNative">📤 Share</button><button class="big alt" id="shSave">⬇ Save image</button><button class="big alt" id="shCopy">📋 Copy text</button><button class="big alt" id="shLi">in LinkedIn</button></div><p class="small" id="shMsg"></p>`);
+  modal(`<h2>Share your result</h2><img src="${cv.toDataURL('image/png')}" alt="Result card" style="width:100%;border-radius:14px"><p class="small">${escapeHtml(text)}</p><div class="exb"><button class="big" id="shNative">📤 Share</button><button class="big alt" id="shSave">⬇ Save image</button><button class="big alt" id="shCopy">📋 Copy text</button><button class="big alt" id="shLi">in LinkedIn</button><button class="big alt" id="shX">𝕏 Post</button><button class="big alt" id="shWa">🟢 WhatsApp</button></div><p class="small" id="shMsg"></p>`);
   const file = new File([blob], 'future-green-leaders.png', {type:'image/png'}), msg = t => { $('#shMsg').textContent = t; };
   $('#shNative').onclick = async ()=>{ try{ if(navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file], text}); else if(navigator.share) await navigator.share({text}); else msg('Sharing isn\'t available here: save the image instead.'); }catch(e){ msg('Share cancelled.'); } };
   $('#shSave').onclick = async ()=>{ try{ const d = window.claude && await window.claude.use('downloads'); if(d){ await d.save({filename:'future-green-leaders.png', data:blob}); msg('Saved.'); return; } }catch(e){} const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'future-green-leaders.png'; a.click(); msg('Saved.'); };
   $('#shCopy').onclick = async ()=>{ try{ await navigator.clipboard.writeText(text); msg('Copied!'); }catch(e){ msg('Copy failed: select the text above.'); } };
   $('#shLi').onclick = ()=>{ const a = document.createElement('a'); a.href = 'https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(location.href.split('#')[0]); a.target = '_blank'; a.rel = 'noopener'; a.click(); msg('Attach the saved image to your LinkedIn post.'); };
+  const op = u => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.click(); };
+  $('#shX').onclick = ()=>op('https://twitter.com/intent/tweet?text='+encodeURIComponent(text)); $('#shWa').onclick = ()=>op('https://wa.me/?text='+encodeURIComponent(text));
 }
 EVA.share = () => { const m = EVB && EVB.m; if(!m) return; const c = EVB.lastCo2; fglShare({world:'ev', title:m.title, stars:EVB.lastStars||1, line: c && c.save>0 ? `My design saves ${c.save>=10?Math.round(c.save):c.save.toFixed(1)} t CO₂ a year vs petrol.` : 'Built, wired and road-tested.', name:prog.player?.name}); };
 /* First launch: profile is required; then a one-minute quick start. */
@@ -13164,6 +13188,130 @@ W3_EPS[4] = [[{era:4, act:'e4a'},[55,22,2],[35,2,-31],[40,4,-17],[34,2.5,-28],'I
   [{era:4},[-10,10,10],[20,6,-30],[-40,70,60],[10,0,-20],'Then rickshaws, then buses. The whole city went electric, and the air turned blue again.','whoosh',[]]];
 W3_EPS[5][2][0].act = 'e5c'; W3_EPS[5][3] = [{era:5, act:'e5d', dusk:1},[86,4,-26],[77,1.6,-30],[95,14,-14],[75,2,-30],'Now it is your turn, Future Green Leader!','sparkle',['ari','mira']];
 W3_INTRO[3] = [{era:5},[46,6,-14],[35,3,-31],[10,30,10],[20,5,-30],"I'm Mira. I make things move on electricity: scooters, buses, ferries, even planes!",'ratchet',['mira']];
+/* ---------- Undo / redo in both worlds, and "Ask Mira": a build doctor that reads the player's own design, finds the exact problem and tests every single change to find the one that fixes it ---------- */
+const UR = {h:[], f:[], busy:0, key:null};
+function urReset(){ UR.h = []; UR.f = []; UR.key = null; urBtns(); }
+function urPush(key, snap){ if(UR.busy || key===UR.key) return; if(UR.key!==null){ UR.h.push(UR.last); if(UR.h.length>60) UR.h.shift(); UR.f = []; } UR.key = key; UR.last = snap; urBtns(); }
+function urBtns(){ document.querySelectorAll('[data-ur=u]').forEach(b=>b.disabled = !UR.h.length); document.querySelectorAll('[data-ur=r]').forEach(b=>b.disabled = !UR.f.length); }
+function urMk(host, before){ if(!host || host.querySelector('[data-ur]') || typeof document.createElement!=='function') return; const w = document.createElement('span'); w.className = 'ur-btns';
+  w.innerHTML = '<button type="button" data-ur="u" title="Undo (Ctrl+Z)">↶ Undo</button><button type="button" data-ur="r" title="Redo (Ctrl+Y)">↷ Redo</button>'; before ? host.insertBefore(w, before) : host.appendChild(w);
+  w.querySelector('[data-ur=u]').onclick = () => urGo(-1); w.querySelector('[data-ur=r]').onclick = () => urGo(1); urBtns(); }
+function urGo(d){ const from = d<0 ? UR.h : UR.f, to = d<0 ? UR.f : UR.h; if(!from.length) return; to.push(UR.last); const snap = from.pop(); UR.busy = 1;
+  try{ if(EVB && document.querySelector('.evb')){ EVB.D = JSON.parse(snap); evBayUpdate(); } else if(S){ w1Apply(JSON.parse(snap)); } } catch(e){}
+  UR.busy = 0; UR.last = snap; UR.key = snap; sfx.click ? sfx.click() : 0; urBtns(); }
+// World 2: every design change goes through evBayUpdate
+const _evBU = evBayUpdate; evBayUpdate = () => { _evBU(); if(EVB){ const k = JSON.stringify(EVB.D); urPush(k, k); } };
+const _evOB = evOpenBay; evOpenBay = m => { urReset(); _evOB(m); const top = document.querySelector('.evb-top'); urMk(top, top && top.querySelector('[data-ev=brief]'));
+  if(top && !top.querySelector('#askMira')){ const b = document.createElement('button'); b.className = 'ev-btn ask-mira'; b.id = 'askMira'; b.type = 'button'; b.innerHTML = '🔍 Check my build'; b.onclick = () => askMira(); top.insertBefore(b, top.querySelector('[data-ev=brief]')); } };
+// World 1: parts and cables
+function w1Snap(){ return JSON.stringify({p:S.placed.map(p=>{ const o = Object.assign({}, p); delete o.warn; delete o.melt; return o; }), l:S.links}); }
+function w1Apply(o){ S.placed.forEach(p=>{ if(V) V.remove(p); }); S.placed = o.p; S.links = o.l; S.placed.forEach(p=>{ if(V) V.add(p); }); const s = compute(); render(s); if(V && V.relink) V.relink(); S.dirty = 1; }
+const _w1R = render; render = s => { const r = _w1R(s); if(screen==='game' && S && !S.daily){ const k = w1Snap(); urPush(k, k); } return r; };
+const _w1SL = startLevel; startLevel = (i, d) => { urReset(); _w1SL(i, d); const bar = document.querySelector('.map-toolbar'); urMk(bar, null); };
+if(typeof document.addEventListener==='function') document.addEventListener('keydown', e => { if(!(e.ctrlKey||e.metaKey) || (e.target.closest && e.target.closest('input,textarea'))) return; const k = e.key.toLowerCase();
+  if(k==='z' && !e.shiftKey){ e.preventDefault(); urGo(-1); } else if(k==='y' || (k==='z' && e.shiftKey)){ e.preventDefault(); urGo(1); } });
+
+/* ---- Ask Mira: the build doctor ---- */
+const AM_WIRE = {lev:{drive:[['pack','inv','hv'],['inv','mot','ac3']], ac:[['inlet','obc','ac'],['obc','pack','hv']], lv:[['pack','dcdc','hv'],['dcdc','vcu','lv']]},
+  car:{drive:[['pack','pdu','hv'],['pdu','inv','hv'],['inv','mot','ac3']], ac:[['inlet','obc','ac'],['obc','pdu','hv']], dc:[['inlet','pdu','hv']], lv:[['pdu','dcdc','hv'],['dcdc','lvb','lv'],['vcu','lvb','lv']], pto:[['pdu','pto','hv']], pv:[['pv','pdu','hv']]}};
+function amScore(m, R){ if(R.missing.length) return {n:1e6, short:1e6}; let n = 0, short = 0; R.fails.forEach(f=>n += f.soft ? 5 : 10); Object.values(R.paths).forEach(v=>{ if(v===false) n += 8; });
+  (m.goals||[]).forEach(g=>{ if(!Array.isArray(g) || evGoalOk(m,g,R.perf)) return; n += 3; const v = R.perf[g[0]]; short += !isFinite(v) || v===undefined ? 1 : Math.abs(v-g[2])/Math.max(1e-6, Math.abs(g[2])); }); return {n, short}; }
+const amBetter = (a, b) => a.n < b.n || (a.n===b.n && a.short < b.short - 1e-6);
+function amPartLbl(slot, k){ const p = EV_PARTS[k]; if(!p) return k; const sp = slot==='mot' ? ` (${p.pk} kW peak, ${p.vc} V)` : slot==='inv' ? ` (${p.vmin}–${p.vmax} V, ${p.imax} A)` : slot==='dcdc' ? ` (${p.kw} kW)` : slot==='th' ? ` (${p.mode})` : ''; return `<b>${evEsc(p.n)}</b>${sp}`; }
+function amCands(m, D){ const V = EV_VEH[m.veh], out = [], J = o => JSON.parse(JSON.stringify(o));
+  V.slots.split(' ').forEach(slot=>{ if(slot==='pack') return; evPartsFor(m, slot).forEach(([k])=>{ if(D.parts[slot]===k) return; const d = J(D); d.parts[slot] = k; out.push({d, slot, what:`Swap the ${EV_NM[slot]} to ${amPartLbl(slot,k)}`, tab:evTabOf(slot)}); const c = EV_CELLS[D.cell], pt = EV_PARTS[k]; if(slot==='inv' && c && pt.vmax){ const s2 = Math.floor(pt.vmax/c.vmax); if(s2>0 && s2!==D.s){ const d2 = J(D); d2.parts.inv = k; d2.s = s2; out.push({d:d2, slot, what:`Swap the ${EV_NM.inv} to ${amPartLbl('inv',k)} and set the pack to <b>${s2}S${D.p}P</b> so it fits`, tab:'inv'}); } } }); });
+  const cells = (m.cells ? m.cells.split(' ') : Object.keys(EV_CELLS)).filter(c=>EV_CELLS[c]);
+  cells.forEach(c=>{ for(let ds=-4; ds<=4; ds++) for(let dp=-2; dp<=3; dp++){ const s = (D.cell===c ? D.s : Math.round((m.vHint||(V.arch==='lev'?48:350))/EV_CELLS[c].v)) + ds, p = (D.p||1) + dp; if(s<1 || p<1 || (c===D.cell && s===D.s && p===D.p)) continue; const d = J(D); d.cell = c; d.s = s; d.p = p;
+    out.push({d, slot:'pack', what: c===D.cell ? `Change the pack to <b>${s}S${p}P</b> (now ${D.s}S${D.p}P)` : `Use <b>${evEsc(EV_CELLS[c].n)}</b> cells as <b>${s}S${p}P</b>`, tab:'pack'}); } });
+  if(D.links.some(l=>l.t==='hv')){ const R = evEval(m, D), d = J(D); let ch = 0; (R.cables||[]).forEach(ck=>{ const i = d.links[D.links.indexOf(ck.l)]; if(!i) return; const need = Math.max((ck.i.pk||0)/1.6, ck.i.ct||0, ck.i.ch||0)/(i.n||1); const g = (EV_GAUGES.find(([g,a])=>a>=need)||EV_GAUGES[EV_GAUGES.length-1])[0]; if(g!==(i.g||16)){ i.g = g; ch++; } }); if(ch) out.push({d, slot:'cable', what:`Resize ${ch} HV cable${ch>1?'s':''} to the thinnest gauge that safely carries the current`, tab:null}); }
+  if(m.ratio && EV_PARTS[D.parts.mot] && EV_PARTS[D.parts.mot].t!=='hub'){ const [lo, hi] = m.ratio; [lo, (lo+hi)/2, hi, (lo*3+hi)/4, (lo+hi*3)/4].forEach(r=>{ r = Math.round(r*10)/10; if(Math.abs(r-(D.ratio||1))<.05) return; const d = J(D); d.ratio = r; out.push({d, slot:'gear', what:`Set the gear ratio to <b>${r.toFixed(1)} : 1</b>`, tab:'drv'}); }); }
+  return out; }
+function amPlan(m, D0){ let D = D0, R = evEval(m, D), sc = amScore(m, R); const steps = [];
+  for(let i=0; i<4 && sc.n>0; i++){ let best = null; amCands(m, D).forEach(c=>{ const r = evEval(m, c.d), s = amScore(m, r); if(amBetter(s, best ? best.s : sc)) best = Object.assign(c, {r, s}); }); if(!best) break; steps.push(best); D = best.d; sc = best.s; }
+  return steps; }
+function amGoalRow(m, g, pf){ const ok = evGoalOk(m, g, pf); return `<li class="${ok?'ok':'no'}">${ok?'✅':'❌'} ${evEsc(evGoalText(m,g))}: <b>${evFmt(g[0], pf[g[0]])}</b> <small>(need ${g[1]==='min'?'≥':'≤'} ${evFmt(g[0], g[2])})</small></li>`; }
+function amDiag(){ const {m, D, V} = EVB, R = evEval(m, D), out = [], lev = V.arch==='lev';
+  if(R.missing.length){ const s = R.missing[0]; out.push(`<p>🧩 First, your vehicle still has empty slots: <b>${R.missing.map(x=>EV_NM[x]||x).join(', ')}</b>. Open the <b>${evEsc((EV_TABS.find(t=>t[0]===evTabOf(s))||[])[2]||s)}</b> tab and pick one. Tip: ${evEsc(m.tip||'start with the battery.')}</p>`); return {R, html:out.join(''), fixes:[]}; }
+  const W = lev ? AM_WIRE.lev : AM_WIRE.car, need = [];
+  Object.entries(R.paths).forEach(([k, v])=>{ if(v!==false) return; if(k==='can') R.canMiss.forEach(x=>need.push(['vcu', x, 'can'])); else if(k==='cool') R.coolMiss.forEach(x=>need.push(['th', x, 'cool'])); else (W[k]||[]).forEach(w=>{ if(!evHas(D, ...w) && !(k==='lv' && w[0]==='vcu' && evHas(D,'vcu','dcdc','lv'))) need.push(w); }); });
+  if(need.length) out.push(`<h3>🔌 Missing cables (${need.length})</h3><ul class="am-wires">${need.map(([a,b,t])=>`<li><i style="background:${EV_PT[t][1]}"></i> Draw a <b>${EV_PT[t][0]}</b> cable: <b>${EV_NM[a]}</b> → <b>${EV_NM[b]}</b></li>`).join('')}</ul>`);
+  const hard = R.fails.filter(f=>!(f.msg||'').startsWith('Nothing moves'));
+  if(hard.length) out.push(`<h3>💥 What breaks on the test drive</h3><ul>${hard.slice(0,3).map(f=>`<li>${f.msg}</li>`).join('')}</ul>`);
+  if(R.warn.length) out.push(`<h3>⚠️ Weak spots</h3><ul>${R.warn.slice(0,3).map(w=>`<li>${w}</li>`).join('')}</ul>`);
+  const gl = (m.goals||[]).filter(Array.isArray); if(gl.length) out.push(`<h3>🎯 Your numbers vs the goals</h3><ul class="am-goals">${gl.map(g=>amGoalRow(m, g, R.perf)).join('')}</ul>`);
+  const P = R.P, inv = EV_PARTS[D.parts.inv], mot = EV_PARTS[D.parts.mot];
+  if(P && inv) out.push(`<p class="am-facts">🔋 Pack ${D.s}S${D.p}P = ${P.vn.toFixed(0)} V nominal (${P.ve.toFixed(0)}–${P.vf.toFixed(0)} V), ${P.kwh.toFixed(2)} kWh, ${P.pk.toFixed(1)} kW max. ⚙️ Motor wants ${mot ? (mot.pk/(mot.ec*inv.ec)).toFixed(1) : '?'} kW. 🔀 Inverter accepts ${inv.vmin}–${inv.vmax} V.</p>`);
+  return {R, html:out.join(''), need}; }
+function askMira(){ if(!EVB) return EVA.mhelp && EVA.mhelp(); sfxPlus('rise'); const {m, D} = EVB, d = amDiag(); let plan = [];
+  if(!d.R.missing.length){ const Dw = JSON.parse(JSON.stringify(D)); d.need.forEach(([a,b,t])=>Dw.links.push(t==='hv' ? {a,b,t,g:16} : {a,b,t})); plan = amPlan(m, Dw); }
+  const won = !d.R.missing.length && !d.need.length && amScore(m, d.R).n===0;
+  const head = won ? `${evEsc(fglName())}, this build passes every goal! Press ▶ Test drive.` : `${evEsc(fglName())}, I checked your build part by part. Here is exactly what is wrong:`;
+  const fixHtml = plan.length ? `<h3>🛠️ ${d.need.length ? 'After the cables, these' : 'These'} part changes fix it, in order</h3><ol class="am-plan">${plan.map((p,i)=>{ const gl = (m.goals||[]).filter(Array.isArray), now = gl.filter(g=>evGoalOk(m,g,p.r.perf)).length; return `<li><p>${p.what}${p.tab?` <small>(tab: ${evEsc((EV_TABS.find(t=>t[0]===p.tab)||[])[2]||'')})</small>`:''}</p><small>After this: ${now}/${gl.length} goals met · cost ${evFmt('cost', p.r.cost)}${p.r.fails.length?` · ${p.r.fails.length} problem${p.r.fails.length>1?'s':''} left`:' · nothing breaks'}</small>${i===0?'<button class="ev-btn" id="amDo">Do step 1 for me</button>':''}</li>`; }).join('')}</ol>` : (!won && !d.R.missing.length && !d.need.length ? '<p>No single part swap fixes this. Try a different cell chemistry or motor class and check again.</p>' : '');
+  modal(`<div class="ev-brief coach"><img src="${wsWorlds.ev.image}" alt="Mira"><div><h2>${head}</h2></div></div><div class="am-body">${d.html}${fixHtml}
+    <div class="am-ask"><input id="amQ" type="text" placeholder="Ask me: why is my cost so high? why does the cable overheat?" maxlength="160"><button class="ev-btn" id="amGo">Ask</button></div><div id="amA" class="am-a"></div></div>
+    <div class="call-opts"><button class="big" data-ev="close">Got it, I'll fix it</button></div>`);
+  const dob = $('#amDo'); if(dob) dob.onclick = () => { const st = plan[0], nd = st.d; if(st.slot==='cable') EVB.D.links.forEach((l,i)=>{ const q = nd.links[i]; if(q && q.t==='hv') l.g = q.g; }); else { ['cell','s','p','ratio'].forEach(k=>EVB.D[k] = nd[k]); EVB.D.parts = Object.assign({}, nd.parts); } closeModal(); evBayUpdate(); sfxPlus('sparkle'); evToast('✅ Step 1 done. You can undo it with ↶ Undo.'); setTimeout(askMira, 900); };
+  const go = () => { const q = ($('#amQ').value||'').trim(); if(q) $('#amA').innerHTML = amAnswer(q); }; $('#amGo').onclick = go; $('#amQ').onkeydown = e => { if(e.key==='Enter') go(); }; }
+function amAnswer(q){ const {m, D, V} = EVB, R = evEval(m, D), pf = R.perf, P = R.P, s = q.toLowerCase(), goal = k => (m.goals||[]).find(g=>Array.isArray(g) && g[0]===k), cmp = k => { const g = goal(k); return g ? ` Goal: ${g[1]==='min'?'at least':'at most'} ${evFmt(k, g[2])}.` : ''; };
+  if(R.missing.length) return `Pick parts for every slot first: ${R.missing.map(x=>EV_NM[x]||x).join(', ')}.`;
+  if(/cost|price|expens|mehng|paisa|budget|\$/.test(s)){ const nm = V.motors||1, items = [['Battery pack', P.cost*(V.packs||1)]].concat(Object.entries(D.parts).map(([sl,k])=>{ const p = EV_PARTS[k]; return p ? [EV_NM[sl]||sl, p.cost*((sl==='mot'||sl==='inv') ? nm : 1)] : null; }).filter(Boolean)).sort((a,b)=>b[1]-a[1]);
+    return `Your powertrain costs <b>${evFmt('cost', R.cost)}</b>.${cmp('cost')} The biggest items: ${items.slice(0,3).map(([n,c])=>`${n} $${Math.round(c).toLocaleString('en-US')}`).join(', ')}. The battery is usually the biggest lever: fewer parallel cells, or cheaper LFP cells, cut cost fastest. Cheaper parts lower the cost but can lower range or speed, so check the goals after each change.`; }
+  if(/overload|cable|wire|current|amp|heat|garam|smoke|thick|gauge/.test(s)){ const ck = (R.cables||[]); if(!ck.length) return 'You have no HV cables yet. Start with the drive path: battery to motor.';
+    return `Current = power ÷ voltage. Your inverter can pull about <b>${Math.round(EVB.cur ? EVB.cur.pk : 0)} A</b> at full power from a ${P.ve.toFixed(0)} V nearly empty pack.<ul>${ck.map(c=>`<li>${EV_NM[c.l.a]} → ${EV_NM[c.l.b]}: ${c.l.g||16} mm² carries ${c.A} A${c.i.pk?`, needs ${Math.round(c.i.pk/1.6)} A for peaks`:''}${c.i.ct?`, ${Math.round(c.i.ct)} A continuous`:''} ${(c.i.pk && c.i.pk>1.6*c.A) || (c.i.ct && c.i.ct>c.A) ? '❌ too thin' : '✅'}</li>`).join('')}</ul>Tap a cable to change its gauge, or add cells in series: higher voltage means less current for the same power.`; }
+  if(/volt|series|cell|\bs\b|window|overvolt/.test(s)){ const inv = EV_PARTS[D.parts.inv]; return `Pack ${D.s}S: ${D.s} × ${P.c.vmax} V = <b>${P.vf.toFixed(0)} V</b> full, ${D.s} × ${P.c.cut} V = <b>${P.ve.toFixed(0)} V</b> empty. Your inverter works from ${inv.vmin} to ${inv.vmax} V. ${P.vf>inv.vmax ? `❌ Too high when full: drop to ${Math.floor(inv.vmax/P.c.vmax)}S or fewer.` : P.vn<inv.vmin ? `❌ Too low: use at least ${Math.ceil(inv.vmin/P.c.v)}S.` : P.ve<inv.vmin ? `⚠️ Near empty it falls below ${inv.vmin} V, so the last part of the battery is wasted.` : '✅ The whole window fits.'}`; }
+  if(/range|km|distance|door|battery|kwh/.test(s)) return `Range = usable energy ÷ energy per km. You have ${P.use.toFixed(2)} kWh usable and use ${pf.whkm ? pf.whkm.toFixed(0) : '?'} Wh/km, so about <b>${evFmt('range', pf.range)}</b>.${cmp('range')} More parallel cells add kWh (and cost and weight); a lighter, more efficient motor lowers Wh/km.`;
+  if(/speed|fast|top|accel|0-|slow|torque|gear/.test(s)) return `Top speed <b>${evFmt('top', pf.top)}</b>${cmp('top')} 0–${m.accV||'?'} km/h: <b>${evFmt('acc', pf.acc)}</b>.${cmp('acc')} Top speed is limited by motor rpm ÷ gear ratio and by power; acceleration needs torque × gear ratio. A lower gear ratio raises top speed, a higher one gives a faster launch.`;
+  return `I read your question as "what should I fix?". ${amScore(m,R).n===0 ? 'Your build already meets every goal. Run the test drive!' : 'Look at the 🛠️ list above: step 1 is the single change that helps most.'} You can also ask about <b>cost</b>, <b>cables/overload</b>, <b>voltage</b>, <b>range</b> or <b>speed</b>.`; }
+// the Call Mira menu gets "Check my build" first when the Build bay is open, and failed test drives open the doctor
+const _callMenu = callMenu; callMenu = first => { if(EVB && callWho()!=='w1' && document.querySelector('.evb')){ _callMenu(first); const o = document.querySelector('.call-opts'); if(o && !o.querySelector('#cDoc')){ const b = document.createElement('button'); b.className = 'big'; b.id = 'cDoc'; b.innerHTML = '🔍 Check my build: tell me exactly what is wrong'; b.onclick = () => { closeModal(); askMira(); }; o.prepend(b); } return; } _callMenu(first); };
+/* ---------- Title poster: animated scene, soft music, Play / Continue, share progress. The only place the credit is shown ---------- */
+const TT = {ac:null, nodes:[], t:0};
+function ttStats(){ const g = typeof wsCount==='function' ? wsCount('grid') : 0, gT = (wsWorlds.grid && (wsWorlds.grid.campaignSize ?? ROUTE.length)) || 50, e = typeof evDoneCount==='function' ? evDoneCount() : 0, eT = EV_LIST.length; return {g, gT, e, eT, xp:prog.xp||0, any:!!(prog.player && (prog.xp || g || e || prog.w1s))}; }
+function ttMusic(on){ if(!on){ TT.nodes.forEach(n=>{ try{ n.stop(); }catch(e){} }); TT.nodes = []; clearInterval(TT.t); if(TT.g) TT.g.gain.setTargetAtTime(0, TT.ac.currentTime, .3); return; }
+  if(muted || TT.nodes.length) return; const ac = TT.ac = TT.ac || actx(); if(!ac) return; const g = TT.g = ac.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(.07, ac.currentTime, 1.2); g.connect(ac.destination);
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.connect(g);
+  const chords = [[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,349.2],[196,246.9,293.7,392]]; let ci = 0;
+  const pads = [0,1,2,3].map(i=>{ const o = ac.createOscillator(), v = ac.createGain(); o.type = i%2 ? 'triangle' : 'sine'; o.frequency.value = chords[0][i]/2; v.gain.value = .18; o.connect(v); v.connect(lp); o.start(); TT.nodes.push(o); return o; });
+  const pluck = f => { const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime; o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.22, t+.02); v.gain.exponentialRampToValueAtTime(.001, t+1.4); o.connect(v); v.connect(lp); o.start(t); o.stop(t+1.5); };
+  let step = 0; TT.t = setInterval(()=>{ if(!TT.nodes.length) return; if(step%8===0){ ci = (ci+1)%4; pads.forEach((o,i)=>o.frequency.setTargetAtTime(chords[ci][i]/2, ac.currentTime, .4)); } const ch = chords[ci]; if(step%2===0 || Math.random()<.35) pluck(ch[[0,2,1,3,2,1,3,2][step%8]]*2); step++; }, 380); }
+function ttScene(){ const tur = x => `<g class="tt-tur" transform="translate(${x} 300)"><path d="M-2 0 L-1 -90 L1 -90 L2 0Z" fill="#f4f7fa"/><g class="tt-blades" style="transform-origin:0 -90px"><path d="M0 -90 L-3 -140 L3 -140Z M0 -90 L41 -66 L44 -71Z M0 -90 L-44 -71 L-41 -66Z" fill="#fff"/></g><circle cx="0" cy="-90" r="3.5" fill="#cfd8dc"/></g>`;
+  return `<svg class="tt-svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="ttSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a7bd5"/><stop offset=".55" stop-color="#7fc8f8"/><stop offset="1" stop-color="#ffe29a"/></linearGradient>
+  <radialGradient id="ttSun"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd54f"/><stop offset="1" stop-color="#ffb300" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1200" height="520" fill="url(#ttSky)"/><g class="tt-sunrays" style="transform-origin:860px 170px">${Array.from({length:12},(_,i)=>`<path d="M860 170 L${860+Math.cos(i/12*6.283)*420} ${170+Math.sin(i/12*6.283)*420} L${860+Math.cos((i+.35)/12*6.283)*420} ${170+Math.sin((i+.35)/12*6.283)*420}Z" fill="#fff6c8" opacity=".18"/>`).join('')}</g><circle cx="860" cy="170" r="120" fill="url(#ttSun)"/><circle cx="860" cy="170" r="52" fill="#fff3b0"/>
+  <g class="tt-cloud" fill="#fff" opacity=".9"><ellipse cx="200" cy="110" rx="70" ry="22"/><ellipse cx="240" cy="96" rx="44" ry="26"/><ellipse cx="170" cy="100" rx="34" ry="20"/></g><g class="tt-cloud c2" fill="#fff" opacity=".8"><ellipse cx="560" cy="70" rx="60" ry="18"/><ellipse cx="590" cy="58" rx="36" ry="22"/></g>
+  <path d="M0 330 Q150 250 320 300 T640 290 T960 270 T1200 300 V520 H0Z" fill="#8fd16a"/>${[760,850,940,1030].map(tur).join('')}
+  <g fill="#5a6c86" opacity=".8">${[[420,230,26,70],[452,210,30,90],[488,240,22,60],[516,200,28,100],[550,225,24,75],[580,245,30,55]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`).join('')}</g>
+  <g fill="#ffe082" opacity=".8">${Array.from({length:22},(_,i)=>`<rect x="${424+(i*29)%180}" y="${215+(i*37)%70}" width="5" height="6"/>`).join('')}</g>
+  <path d="M0 380 Q200 320 420 360 T820 350 T1200 370 V520 H0Z" fill="#5cb85c"/>
+  <g transform="translate(120 352)">${[0,1,2,3,4].map(i=>`<g transform="translate(${i*34} ${i*4})"><path d="M0 0 L28 -14 L34 -4 L6 10Z" fill="#1d3f91" stroke="#9fb7e8" stroke-width="1"/><path d="M14 4 V18" stroke="#78909c" stroke-width="2"/></g>`).join('')}</g>
+  <path d="M0 430 Q300 400 600 425 T1200 420 V520 H0Z" fill="#3e9b4f"/><path d="M-20 470 C300 440 700 480 1220 450" stroke="#546e7a" stroke-width="26" fill="none"/><path d="M-20 470 C300 440 700 480 1220 450" stroke="#fff" stroke-width="2" stroke-dasharray="18 16" fill="none"/>
+  <g class="tt-car"><rect x="-34" y="-20" width="68" height="18" rx="9" fill="#00bfa5"/><path d="M-20 -20 Q-12 -36 6 -36 Q20 -36 26 -20Z" fill="#00bfa5"/><path d="M-14 -22 Q-8 -32 4 -32 L4 -22Z M8 -22 L8 -32 Q18 -32 21 -22Z" fill="#b3e5fc"/><circle cx="-20" cy="-2" r="7" fill="#263238"/><circle cx="20" cy="-2" r="7" fill="#263238"/><path d="M-40 -14 h-14 M-42 -8 h-20" stroke="#fff" stroke-width="2" opacity=".7"/></g>
+  ${Array.from({length:10},(_,i)=>`<g transform="translate(${60+i*118} ${440+(i%3)*8})"><path d="M0 0 V-14" stroke="#6d4c41" stroke-width="4"/><path d="M-14 -10 L0 -42 L14 -10Z" fill="${i%2?'#2e7d32':'#388e3c'}"/></g>`).join('')}
+  </svg>`; }
+function fglTitle(after){ if(typeof document.createElement!=='function' || !document.body || !document.body.appendChild) return after && after(); const st = ttStats(), name = prog.player && prog.player.name;
+  let el = document.getElementById && document.getElementById('fglTitle'); if(el) el.remove(); el = document.createElement('div'); el.id = 'fglTitle'; el.className = 'tt';
+  el.innerHTML = `${ttScene()}<div class="tt-in"><div class="tt-kids"><img src="${wsWorlds.grid.image}" alt="Ari"><img src="${wsWorlds.ev.image}" alt="Mira"></div>
+    <h1 class="tt-logo"><span>Power</span><span class="up">Up</span> <span>Planet</span></h1><p class="tt-tag">FUTURE GREEN LEADERS</p><p class="tt-sub">Build clean energy grids with Ari. Engineer electric vehicles with Mira.</p>
+    ${st.any ? `<p class="tt-stats">Welcome back${name?', <b>'+escapeHtml(name)+'</b>':''}! ⚡ World 1: ${st.g}/${st.gT} · 🚗 World 2: ${st.e}/${st.eT} · ${st.xp} XP</p>` : ''}
+    <div class="tt-btns">${st.any ? '<button class="tt-play" id="ttGo">▶ Continue</button>' : '<button class="tt-play" id="ttGo">▶ Play</button>'}<button class="tt-sec" id="ttStory">📖 Watch the story</button>${st.any ? '<button class="tt-sec" id="ttShare">🏆 Share my progress</button>' : ''}</div>
+    <button class="tt-snd" id="ttSnd" title="Music">${muted ? '🔇' : '🎵'}</button></div>
+    <footer class="tt-credit">Designed by <a href="https://linkedin.com/in/vbhvjain" target="_blank" rel="noopener">Vaibhav</a> · Built with Claude</footer>`;
+  document.body.appendChild(el); document.body.classList.add('tt-on');
+  const start = () => { if(TT.ac && TT.ac.state==='suspended') TT.ac.resume(); ttMusic(true); }; el.addEventListener('pointerdown', start, {once:true}); start();
+  const close = () => { ttMusic(false); el.classList.add('out'); document.body.classList.remove('tt-on'); setTimeout(()=>el.remove(), 600); sfxPlus('whoosh'); };
+  $('#ttGo').onclick = () => { close(); openWorldHub(); after && after(); };
+  $('#ttStory').onclick = () => { close(); openWorldHub(); if(prog.player) fglIntro(()=>{}); else after && after(); };
+  const sh = $('#ttShare'); if(sh) sh.onclick = e => { e.stopPropagation(); fglShareProgress(); };
+  $('#ttSnd').onclick = e => { e.stopPropagation(); muted = !muted; setMuteIcon(); e.target.textContent = muted ? '🔇' : '🎵'; ttMusic(false); if(!muted) setTimeout(()=>ttMusic(true), 50); };
+}
+function fglShareProgress(){ const st = ttStats(), url = location.href.split('#')[0], n = st.g + st.e, stars = n>=40 ? 3 : n>=10 ? 2 : 1;
+  fglShare({world: st.e > st.g ? 'ev' : 'grid', title:`${n} missions done in PowerUp Planet`, stars, name:prog.player && prog.player.name, line:`⚡ Grid ${st.g}/${st.gT}  ·  🚗 EV ${st.e}/${st.eT}  ·  ${st.xp} XP`,
+    text:`I've completed ${n} missions in PowerUp Planet: ${st.g} clean-grid missions with Ari and ${st.e} EV engineering missions with Mira (${st.xp} XP). Learn how renewables and EVs really work: ${url}`}); }
+// boot: the poster comes first; the profile and quick start follow Play
+const _fglFR = fglFirstRun; fglFirstRun = () => fglTitle(_fglFR);
+// a share button on the world picker too
+const _owh = openWorldHub; openWorldHub = () => { _owh(); if(typeof document.createElement!=='function' || typeof document.getElementById!=='function') return; const deck = document.getElementById('worldDeck'); if(deck && deck.parentNode && !document.getElementById('wsShare')){ const b = document.createElement('button'); b.id = 'wsShare'; b.className = 'ws-share'; b.type = 'button'; b.textContent = '🏆 Share my progress'; b.onclick = fglShareProgress; deck.parentNode.insertBefore(b, deck); } };
 /* =================== BOOT (runs after every fragment is defined) =================== */
 setMuteIcon(); heroSvg(); goHome();
 openWorldHub();
