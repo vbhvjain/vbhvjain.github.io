@@ -1083,6 +1083,16 @@ body{background:radial-gradient(ellipse at 85% -5%,#fff4c2 0,transparent 40%),li
 .fi-ari,.fi-mira{animation:fiBob 2.4s ease-in-out infinite alternate}@keyframes fiBob{to{translate:0 -10px}}
 .fi-cap{z-index:6;animation:fiCapIn .6s both}.fi-skip{z-index:7}.fi-title{z-index:6}@keyframes fiCapIn{from{opacity:0;translate:-0 14px}}
 .fi-vid{background:#000;display:grid;place-items:center}.fi-vid video{width:100%;height:100%;object-fit:contain}
+
+.city{padding:14px}.city-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.city-h h3{margin:0}.city-h small{font-weight:700;color:#5b6f80;margin-left:6px}
+.city-bar{flex:0 1 220px;height:10px;background:#e3ecf3;border-radius:6px;overflow:hidden}.city-bar i{display:block;height:100%;background:linear-gradient(90deg,#2fb36b,#ffc21a)}
+.city-svg{width:100%;border-radius:14px;margin-top:8px;display:block}.city-plot{cursor:pointer}.city-plot.on:hover{filter:brightness(1.1)}.city-plot:not(.on){opacity:.7}
+.city-car{animation:cityDrive var(--d) linear var(--dl) infinite}@keyframes cityDrive{from{transform:translate(-20px,var(--y))}to{transform:translate(660px,var(--y))}}
+.city-rot{animation:cityRot 2s linear infinite}@keyframes cityRot{to{transform:rotate(360deg)}}
+.rr-btn{background:#ffefe0;border-color:#ff8a3d}.rr-top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-weight:800;background:#173047;color:#fff;border-radius:12px;padding:8px 12px}.rr-top b{color:#ffc21a}
+.rr-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;text-align:left}.rr-grid h3{margin:8px 0 4px}.rr-sch svg{width:100%;background:#f7fafc;border-radius:12px}
+.rr-log{background:#0d2a3a;color:#b2ff59;font:700 13px ui-monospace,monospace;border-radius:10px;padding:8px 10px;margin-top:6px;min-height:20px}@media(max-width:640px){.rr-grid{grid-template-columns:1fr}}
+.city-svg{max-height:340px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -11814,7 +11824,8 @@ function evHub(){
     <header class="card evh-top"><img src="${wsWorlds.ev.image}" alt="Mira"><div class="evh-intro"><div class="where">World 2 · Mira's EV Engineering</div><h2>From a garage in Pune to a city that runs on wind</h2><p>Every mission is a real engineering problem: build it, test it, watch it fail, fix it. ${EV_CH.length} chapters, ${EV_LIST.length} missions, four ways to play.</p>${fglLvlHTML()}<button class="ev-btn" data-ev="sources" style="margin-top:6px">📚 Formulas and sources</button>
       <div class="evh-stats"><span><b>${done}</b>/${EV_LIST.length} missions</span><span><b>${stars}</b>/${EV_LIST.length*3} ★</span><span><b>${co2>=10?Math.round(co2).toLocaleString('en-US'):co2.toFixed(1)}</b> t CO₂/yr saved by your designs</span></div></div>
       <div class="evh-acts"><button class="big" data-ev="mission" data-v="${nx.id}">▶ ${done && ni<0 ? 'Replay' : 'Play'}: ${evEsc(nx.title)}</button><button class="ev-btn" data-ev="worlds">🌍 Switch world</button></div></header>
-    <section class="card evh-learn"><div><h3>🧪 Hands-on labs</h3><div class="evh-row">${labs.map(([id,ic,n])=>`<button class="ev-btn ${p.lab[id]?'done':''}" data-ev="evlab" data-v="${id}">${ic} ${n}${p.lab[id]?' ✓':''}</button>`).join('')}</div></div>
+    ${cityHTML()}
+    <section class="card evh-learn"><div><h3>🧪 Hands-on labs</h3><div class="evh-row"><button class="ev-btn rr-btn" data-ev="rush">🔧 Repair Rush (90 s)${evProg().rrBest?' · best '+evProg().rrBest:''}</button>${labs.map(([id,ic,n])=>`<button class="ev-btn ${p.lab[id]?'done':''}" data-ev="evlab" data-v="${id}">${ic} ${n}${p.lab[id]?' ✓':''}</button>`).join('')}</div></div>
       <div><h3>🎬 Mini videos</h3><div class="evh-row">${vids.map(k=>`<button class="ev-btn" data-ev="explain" data-v="${k}">${EXPL[k].t}</button>`).join('')}</div></div>
       <div class="evh-key">${[...new Set(EV_LIST.map(m=>m.type))].map(k=>EV_TYPES[k]).map(t=>`<span>${t[0]} ${t[1]}</span>`).join('')}</div></section>
     ${EV_CH.map((c,ci)=>{ const ms = EV_LIST.filter(m=>m.ch===ci); return `<section class="evh-ch"><div class="evh-chh"><span class="evh-ci">${c.icon}</span><div><small>Chapter ${ci+1} · ${c.place}</small><h3>${c.t}</h3><p>${c.story}</p></div></div><div class="evh-grid">${ms.map(m=>card(m, evIdx(m))).join('')}</div></section>`; }).join('')}
@@ -12404,6 +12415,77 @@ sfx.pick = ()=>{ tone(520,.12,'triangle',.13,0,880); SFX2.swoosh(); };
 sfx.drop = ()=>{ SFX2.clunk(); };
 const _win = sfx.win; sfx.win = ()=>{ _win(); SFX2.sparkle(); };
 const _boom = sfx.boom; sfx.boom = ()=>{ _boom(); SFX2.boom2(); };
+/* ---------- Mira's City: one shared city that grows with every finished mission ---------- */
+// plot: [mission id, col, row, building kind, label]
+const CITY_PLOTS = [
+ ['scoot',1,1,'shop','Scooter shop'],['dead',2,1,'garage','Repair garage'],['ride',3,1,'bikes','Delivery hub'],['campus',4,1,'campus','Smart campus'],['rick',5,1,'rick','E-rickshaw stand'],['leadblock',6,1,'recyc','Battery swap'],
+ ['oslo',1,2,'charge','Fast chargers'],['acfail',2,2,'garage','Service centre'],['lca',3,2,'lab','CO₂ lab'],['apart',4,2,'flats','Apartments + chargers'],['wsc',5,2,'track','Solar race track'],['iccu',6,2,'factory','Power electronics plant'],
+ ['van',1,3,'vans','Parcel depot'],['depot',2,3,'depot','Bus depot'],['iso',3,3,'garage','HV safety school'],['tco',4,3,'office','Fleet office'],['garb',5,3,'trucks','Clean-streets yard'],['weakmod',6,3,'factory','Pack repair'],
+ ['bus',1,4,'busst','Bus station'],['brt',2,4,'brt','BRT corridor'],['turtle',3,4,'garage','Test centre'],['mine',4,4,'mine','Green mine'],['truck',5,4,'trucks','Truck megawatt hub'],['lease',6,4,'office','Battery bank'],
+ ['ferry',1,5,'port','Electric harbour'],['plane',2,5,'air','Airfield'],['vtol',3,5,'vtol','Air-taxi pad'],['recycle',4,5,'recyc','Recycling plant'],['v2gfw',5,5,'grid','V2G grid hub'],['finale',6,5,'tower','Wind-powered city hall']];
+const CITY_COL = {shop:'#ff8a3d',garage:'#7b61ff',bikes:'#2fb36b',campus:'#1f86c2',rick:'#ffc21a',recyc:'#43a047',charge:'#00b8d4',lab:'#ab47bc',flats:'#ef6c8f',track:'#ff7043',factory:'#78909c',vans:'#8d6e63',depot:'#26a69a',office:'#5c6bc0',trucks:'#6d4c41',busst:'#ffa000',brt:'#e53935',mine:'#a1887f',port:'#0288d1',air:'#90a4ae',vtol:'#7e57c2',grid:'#fbc02d',tower:'#2e7d32'};
+function cityBuilding(k, x, y, on){
+  const c = on ? CITY_COL[k]||'#2fb36b' : '#cfd8dc', d = on ? '#0003' : '#0001', roof = on ? '#fff8' : '#fff6';
+  const tall = {flats:46,office:40,tower:56,factory:26,campus:30,lab:30}[k] || 22, w = 34;
+  let s = `<rect x="${x-w/2}" y="${y-tall}" width="${w}" height="${tall}" rx="4" fill="${c}"/><rect x="${x-w/2}" y="${y-tall}" width="${w}" height="6" rx="3" fill="${roof}"/>`;
+  for(let r=0; r<Math.floor((tall-12)/10); r++) for(let i=0;i<3;i++) s += `<rect x="${x-12+i*9}" y="${y-tall+10+r*10}" width="5" height="5" rx="1" fill="${on?'#fff9':'#fff5'}"/>`;
+  if(on && k==='tower') s += `<line x1="${x}" y1="${y-tall}" x2="${x}" y2="${y-tall-16}" stroke="#555" stroke-width="2"/><g class="city-rot" style="transform-origin:${x}px ${y-tall-16}px"><path d="M${x} ${y-tall-16}l0 -13M${x} ${y-tall-16}l11 7M${x} ${y-tall-16}l-11 7" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`;
+  if(on && (k==='charge'||k==='flats'||k==='depot'||k==='truck')) s += `<rect x="${x+w/2+2}" y="${y-14}" width="6" height="14" rx="2" fill="#00e5ff"/><circle cx="${x+w/2+5}" cy="${y-10}" r="1.6" fill="#b2ff59"/>`;
+  if(on && k==='port') s += `<path d="M${x-26} ${y+4}h52" stroke="#4fc3f7" stroke-width="5"/>`;
+  if(on && (k==='factory'||k==='recyc')) s += `<rect x="${x+8}" y="${y-tall-12}" width="6" height="12" fill="#90a4ae"/>`;
+  return s + `<rect x="${x-w/2-3}" y="${y-2}" width="${w+6}" height="5" rx="2" fill="${d}"/>`;
+}
+function cityHTML(){
+  const p = evProg(), built = CITY_PLOTS.filter(q=>p.m[q[0]]).length, Wd = 640, Ht = 290, gx = c => 55+(c-1)*106, gy = r => 56+(r-1)*50;
+  let roads = ''; for(let r=1;r<=5;r++) roads += `<rect x="0" y="${gy(r)+6}" width="${Wd}" height="12" fill="#5d6b78"/><path d="M0 ${gy(r)+12}H${Wd}" stroke="#fff" stroke-dasharray="8 8" stroke-width="1.5"/>`;
+  const cars = CITY_PLOTS.filter(q=>p.m[q[0]]).slice(0,12).map((q,i)=>`<g class="city-car" style="--d:${6+i%5}s;--y:${gy(q[2])+9}px;--dl:-${i*1.3}s"><rect width="16" height="7" rx="3" fill="${CITY_COL[q[3]]}"/><circle cx="4" cy="7" r="2" fill="#222"/><circle cx="12" cy="7" r="2" fill="#222"/></g>`).join('');
+  const blds = CITY_PLOTS.map(q=>{ const on = !!p.m[q[0]], m = EV_LIST.find(x=>x.id===q[0]); return `<g class="city-plot ${on?'on':''}" data-ev="${m?'mission':''}" data-v="${q[0]}"><title>${q[4]}${on?' (built)':' (finish '+(m?m.title:'')+')'}</title>${cityBuilding(q[3], gx(q[1]), gy(q[2])+4, on)}${on?'':`<text x="${gx(q[1])}" y="${gy(q[2])-6}" text-anchor="middle" font-size="14">🔒</text>`}</g>`; }).join('');
+  const sky = built>=25 ? '#bdf0ff' : built>=10 ? '#d6eef7' : '#e4e8ea', smog = Math.max(0, .5 - built/50);
+  return `<section class="card city"><div class="city-h"><h3>🏙️ Mira's City <small>${built}/${CITY_PLOTS.length} buildings · every mission adds one</small></h3><div class="city-bar"><i style="width:${built/CITY_PLOTS.length*100}%"></i></div></div>
+   <svg viewBox="0 0 ${Wd} ${Ht}" class="city-svg"><rect width="${Wd}" height="${Ht}" fill="${sky}"/><rect y="${Ht-30}" width="${Wd}" height="30" fill="#7cc58f"/>${roads}${cars}${blds}<rect width="${Wd}" height="${Ht}" fill="#6b6b6b" opacity="${smog}" pointer-events="none"/></svg>
+   <p class="small">${built ? `The smog lifts as the city electrifies. Tap a building to replay its mission.` : 'The city is grey and smoggy. Finish your first mission to build the first green building.'}</p></section>`;
+}
+
+/* ---------- Repair Rush: 90-second fault hunt with a multimeter and a thermal camera ---------- */
+const RR_FAULTS = [
+ {id:'fuse', n:'Main HV fuse blown', fix:'fuse', v:{pack:400,fuse:0,link:0,lv:12.6}, heat:{}, clue:'Pack shows 400 V but nothing after the fuse.', why:'A fuse is a thin link that melts on overcurrent. Voltage before it, zero after it: open circuit.'},
+ {id:'pre', n:'Precharge resistor open', fix:'pre', v:{pack:400,fuse:400,link:0,lv:12.6}, heat:{}, clue:'Fuse fine, but the DC-link capacitor never charges, so the BMS refuses to close the main contactor.', why:'Without precharge the capacitor stays at 0 V. The BMS sees the voltage never reach ~95 % and aborts to protect the contactors.'},
+ {id:'cell', n:'Weak cell group', fix:'mod', v:{pack:391,fuse:391,link:391,lv:12.6,cells:[3.30,3.31,3.29,2.95,3.30,3.31]}, heat:{}, clue:'One cell group sits 0.35 V below the others.', why:'One weak group limits the whole series string: it hits the cut-off first, so range collapses.'},
+ {id:'conn', n:'Loose HV connector', fix:'conn', v:{pack:400,fuse:400,link:382,lv:12.6}, heat:{conn:95}, clue:'18 V lost between fuse and inverter, and one spot glows hot.', why:'A loose joint adds resistance R. Power lost = I²R turns into heat: at 200 A, 0.09 Ω burns 3.6 kW. That melts connectors.'},
+ {id:'dcdc', n:'DC-DC converter dead', fix:'dcdc', v:{pack:400,fuse:400,link:400,lv:11.4}, heat:{}, clue:'High voltage is fine but the 12 V system is sagging to 11.4 V.', why:'The DC-DC charges the 12 V battery from the pack. When it dies, the 12 V battery drains until the computers shut down.'},
+ {id:'pump', n:'Coolant pump failed', fix:'pump', v:{pack:400,fuse:400,link:400,lv:13.9}, heat:{inv:105,mot:92}, clue:'All voltages are normal, but inverter and motor are very hot.', why:'Inverter losses (1–3 % of power) must be carried away. No coolant flow means the inverter derates or trips at ~100–150 °C.'}
+];
+const RR_PARTS = [['fuse','HV fuse'],['pre','Precharge resistor'],['mod','Cell module'],['conn','HV connector'],['dcdc','DC-DC converter'],['pump','Coolant pump']];
+const RR_PTS = [['pack','Battery terminals'],['fuse','After main fuse'],['link','Inverter DC link'],['lv','12 V bus'],['cells','Cell groups']];
+let RR = null;
+function rrStart(){ RR = {t:90, score:0, round:0, order:RR_FAULTS.map(f=>f.id).sort(()=>Math.random()-.5), log:[]}; rrRound(); clearInterval(rrStart.iv); rrStart.iv = setInterval(()=>{ if(!RR) { clearInterval(rrStart.iv); return; } if(RR.pause || !$('#rrT')) return; RR.t -= 1; $('#rrT').textContent = RR.t; if(RR.t<=10) sfx.tick(); if(RR.t<=0) rrEnd(); }, 1000); }
+function rrRound(){
+  if(!RR) return; if(RR.round>=RR.order.length) return rrEnd(); const f = RR_FAULTS.find(x=>x.id===RR.order[RR.round]); RR.f = f; RR.cam = 0; RR.meas = [];
+  modal(`<div class="rr"><div class="rr-top"><b>🔧 Repair Rush</b><span>Vehicle ${RR.round+1}/${RR.order.length}</span><span>⏱ <b id="rrT">${RR.t}</b> s</span><span>Score <b>${RR.score}</b></span></div>
+   <p class="small">A customer's EV won't drive properly. Measure, find the faulty part, replace it. Wrong part = −10 s.</p>
+   <div class="rr-grid"><div class="rr-sch" id="rrSch">${rrSchematic(f,0)}</div><div><h3>📟 Multimeter</h3><div class="exb cxp">${RR_PTS.map(([k,n])=>`<button class="ev-btn" data-rr="m" data-k="${k}">${n}</button>`).join('')}</div><div class="rr-log" id="rrLog">Pick a test point.</div>
+   <h3>🌡️ Thermal camera</h3><button class="ev-btn" data-rr="cam">Scan the drivetrain</button>
+   <h3>🔁 Replace</h3><div class="exb cxp">${RR_PARTS.map(([k,n])=>`<button class="ev-btn" data-rr="fix" data-k="${k}">${n}</button>`).join('')}</div></div></div>
+   <button class="big alt" data-rr="quit">Quit</button></div>`);
+  $$('[data-rr]').forEach(b=>b.onclick = ()=>rrAct(b.dataset.rr, b.dataset.k));
+}
+function rrSchematic(f, cam){
+  const H = f.heat, hc = t => !cam ? '#eceff1' : t>90 ? '#ff3d00' : t>60 ? '#ffb300' : '#4fc3f7', box = (x,y,w,l,k) => `<rect x="${x}" y="${y}" width="${w}" height="34" rx="7" fill="${hc(H[k]||30)}" stroke="#37474f" stroke-width="2"/><text x="${x+w/2}" y="${y+22}" text-anchor="middle" class="cx-t" style="fill:#173047;font-size:9.5px">${l}${cam?` ${H[k]||30}°C`:''}</text>`;
+  return `<svg viewBox="0 0 360 200">${box(10,20,70,'Pack','pack')}${box(100,20,60,'Fuse','fuse')}${box(180,20,70,'Connector','conn')}${box(270,20,80,'Inverter','inv')}${box(270,110,80,'Motor','mot')}${box(100,110,80,'DC-DC','dcdc')}${box(10,150,70,'12 V','lv')}${box(190,150,70,'Pump','pump')}
+   <path d="M80 37H100M160 37H180M250 37H270M310 54V110M45 54V90H140V110M100 127H45V150M225 150V140H300" stroke="#ff7a1a" stroke-width="3" fill="none"/></svg>`;
+}
+function rrAct(a, k){
+  const f = RR.f;
+  if(a==='quit'){ RR = null; closeModal(); return; }
+  if(a==='cam'){ RR.cam = 1; $('#rrSch').innerHTML = rrSchematic(f,1); sfxPlus('zapHum'); return; }
+  if(a==='m'){ sfx.click(); const v = f.v[k]; $('#rrLog').innerHTML = k==='cells' ? `Cell groups: ${(f.v.cells||[3.30,3.31,3.29,3.30,3.31,3.30]).map(x=>`<b>${x.toFixed(2)} V</b>`).join(' · ')}` : `${RR_PTS.find(x=>x[0]===k)[1]}: <b>${v} V</b>${k==='lv'?' (healthy: 13.5–14.4 V while running)':''}`; return; }
+  if(a==='fix'){ if(k===f.fix){ const bonus = 20 + Math.max(0, Math.round(RR.t/9)); RR.score += bonus; sfxPlus('done'); sfx.win(); RR.log.push(f); RR.round++;
+      modal(`<h2>✅ Fixed: ${f.n}</h2><p>${f.clue}</p><p class="exp">⚙️ ${f.why}</p><p>+${bonus} points</p><button class="big" id="rrNext">Next vehicle ▶</button>`); $('#rrNext').onclick = rrRound; }
+    else { RR.t = Math.max(0, RR.t-10); sfx.err(); $('#rrLog').innerHTML = `❌ The ${RR_PARTS.find(x=>x[0]===k)[1].toLowerCase()} was fine. −10 s. Measure first!`; } }
+}
+function rrEnd(){ clearInterval(rrStart.iv); if(!RR) return; const s = RR.score, n = RR.log.length; RR = null; const p = evProg(); p.rrBest = Math.max(p.rrBest||0, s); save(); if(n) addXP(n*15);
+  modal(`<h2>🏁 Repair Rush over</h2><p>You fixed <b>${n}</b> vehicles and scored <b>${s}</b> points (best ${p.rrBest}).</p><p class="exp">Real technicians work the same way: measure voltage step by step along the path, use a thermal camera for bad joints, and only then replace a part.</p><button class="big" id="rrAgain">Play again</button><button class="big alt" onclick="closeModal()">Close</button>`); $('#rrAgain').onclick = rrStart; }
+EVA.rush = () => rrStart();
 /* =================== BOOT (runs after every fragment is defined) =================== */
 setMuteIcon(); heroSvg(); goHome();
 openWorldHub();
