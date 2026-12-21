@@ -1067,6 +1067,22 @@ body{background:radial-gradient(ellipse at 85% -5%,#fff4c2 0,transparent 40%),li
 .coach-dots{display:flex;gap:5px;margin:6px 0}.coach-dots i{flex:1;height:6px;border-radius:3px;background:#dfe7ee}.coach-dots i.d{background:#2fb36b}.coach-dots i.on{background:#ffb300}.ev-brief.coach h2{margin:0 0 4px;font-size:20px}.coach-glow{outline:3px solid #ffb300;outline-offset:2px;animation:evPulse 1s infinite}
 .pinfo{text-align:left}.ev-cell{position:relative}
 .ev-brief.coach>div{text-align:left}
+
+.fi-cam{position:absolute;inset:0;transform-origin:50% 60%;animation:fiCamNight 7s ease-in-out both}
+.fi[data-s=dawn] .fi-cam{animation:fiCamTilt 7s ease-out both}.fi[data-s=ari] .fi-cam{transform-origin:20% 70%;animation:fiCamPushL 8s ease-out both}
+.fi[data-s=mira] .fi-cam{transform-origin:80% 70%;animation:fiCamWhip 8s cubic-bezier(.2,.9,.2,1) both}.fi[data-s=five] .fi-cam{animation:fiCamPunch 8s ease-out both}
+.fi[data-s=green] .fi-cam{animation:fiCamOrbit 8s ease-in-out both}.fi[data-s=title] .fi-cam{animation:fiCamPull 3s ease-out both}
+@keyframes fiCamNight{from{transform:scale(1.25)}to{transform:scale(1.05)}}@keyframes fiCamTilt{from{transform:translateY(-12vh) scale(1.15)}to{transform:translateY(0) scale(1.02)}}
+@keyframes fiCamPushL{0%{transform:scale(1)}100%{transform:scale(1.22)}}@keyframes fiCamWhip{0%{transform:translateX(-40vw) skewX(8deg)}12%{transform:translateX(3vw) skewX(-2deg)}20%{transform:none}100%{transform:scale(1.18)}}
+@keyframes fiCamPunch{0%{transform:scale(1.3)}15%{transform:scale(.95)}17%{transform:scale(1.12) rotate(-1.5deg)}19%{transform:scale(1.1) rotate(1.5deg)}21%{transform:scale(1.1)}100%{transform:scale(1.02)}}
+@keyframes fiCamOrbit{0%{transform:perspective(900px) rotateY(-10deg) scale(1.1)}100%{transform:perspective(900px) rotateY(8deg) scale(1)}}@keyframes fiCamPull{from{transform:scale(1.35)}to{transform:scale(1)}}
+.fi-bars::before,.fi-bars::after{content:'';position:absolute;left:0;right:0;height:7vh;background:#000;z-index:5;transition:height .8s}.fi-bars::before{top:0}.fi-bars::after{bottom:0}.fi[data-s=title] .fi-bars::before,.fi[data-s=title] .fi-bars::after{height:0}
+.fi-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}.fi.hit .fi-flash{animation:fiFlash .5s ease-out}@keyframes fiFlash{0%{opacity:.9}100%{opacity:0}}
+.fi[data-s=five] .fi-ari{transition-duration:.9s;transition-delay:.4s;transform:translateX(20vw) rotate(-8deg)}.fi[data-s=five] .fi-mira{transition-duration:.9s;transition-delay:.4s;transform:translateX(-20vw) rotate(8deg)}
+.fi.hit .fi-ari{animation:fiRecoilL .6s ease-out}.fi.hit .fi-mira{animation:fiRecoilR .6s ease-out}@keyframes fiRecoilL{30%{margin-left:-3vw}}@keyframes fiRecoilR{30%{margin-right:-3vw}}
+.fi-ari,.fi-mira{animation:fiBob 2.4s ease-in-out infinite alternate}@keyframes fiBob{to{translate:0 -10px}}
+.fi-cap{z-index:6;animation:fiCapIn .6s both}.fi-skip{z-index:7}.fi-title{z-index:6}@keyframes fiCapIn{from{opacity:0;translate:-0 14px}}
+.fi-vid{background:#000;display:grid;place-items:center}.fi-vid video{width:100%;height:100%;object-fit:contain}
 </style>
 </head>
 <body>
@@ -9868,10 +9884,32 @@ function evGarage(sc, L){
   const room = new THREE.Mesh(new THREE.BoxGeometry(W*2, H, D*2), [wm, wm, new THREE.MeshBasicMaterial({color:0xfaf7f2, side:THREE.BackSide}), fm, wm, wm]);
   room.position.y = H/2 - .002; room.receiveShadow = true; sc.add(room);
   const deco = new THREE.Group(); deco.scale.setScalar(s); sc.add(deco);
-  evBox(deco,1.6,.9,.6,0xc0392b,-W/s+1.2,.45,-D/s+.5,{roughness:.6}); evBox(deco,1.7,.06,.7,0x8d6e63,-W/s+1.2,.92,-D/s+.5);
-  [0,1,2].forEach(i=>evCyl(deco,.32,.32,.22,0x222831,W/s-.7,.11+i*.23,-D/s+.6,'y',{roughness:.95}));
-  evBox(deco,.35,1.3,.25,0x2fb36b,W/s-.6,.65,D/s-1.2); evSph(deco,.07,0x8cff8c,W/s-.6,1.2,D/s-1.06,{emissive:0x2fb36b,emissiveIntensity:1});
-  const pot = evCyl(deco,.22,.16,.35,0xd9825b,-W/s+.6,.18,D/s-.6,'y'); evSph(deco,.38,0x4caf50,-W/s+.6,.62,D/s-.6);
+  const X = W/s, Z = D/s, chrome = {metalness:.8, roughness:.25}, tor = (r,t,c,x,y,z,rx=0,ry=0) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r,t,12,28), new THREE.MeshStandardMaterial({color:c, roughness:.85})); m.position.set(x,y,z); m.rotation.set(rx,ry,0); m.castShadow = true; deco.add(m); return m; };
+  // rolling tool cabinet: body, 5 drawers with chrome pulls, casters, tools on top
+  const cx = -X+1.3, cz = -Z+.55; evBox(deco,1.5,1.05,.62,0xd63a2f,cx,.62,cz,{roughness:.45});
+  for(let i=0;i<5;i++){ evBox(deco,1.38,.15,.02,0xb32b22,cx,.28+i*.19,cz+.32,{roughness:.4}); evBox(deco,.5,.025,.03,0xdfe6ec,cx,.32+i*.19,cz+.34,chrome); }
+  [[-.62,-.22],[.62,-.22],[-.62,.22],[.62,.22]].forEach(([a,b])=>{ evCyl(deco,.05,.05,.04,0x333,cx+a,.05,cz+b,'z'); evBox(deco,.06,.06,.06,0x9aa5b1,cx+a,.11,cz+b,chrome); });
+  evBox(deco,1.55,.05,.66,0x37474f,cx,1.17,cz); evCyl(deco,.035,.035,.5,0xffc21a,cx-.35,1.22,cz,'x'); evBox(deco,.3,.12,.18,0x1f86c2,cx+.35,1.26,cz);
+  // workbench with vise and pegboard tools
+  const bx = -X+3.6; evBox(deco,2.1,.08,.7,0x8d6e63,bx,.95,-Z+.45,{roughness:.8}); [[-.95,-.28],[.95,-.28],[-.95,.28],[.95,.28]].forEach(([a,b])=>evBox(deco,.07,.92,.07,0x455a64,bx+a,.47,-Z+.45+b)); evBox(deco,2,.05,.6,0x6d4c41,bx,.3,-Z+.45);
+  evBox(deco,.28,.18,.2,0x546e7a,bx+.75,1.08,-Z+.55,chrome); evCyl(deco,.02,.02,.35,0xcfd8dc,bx+.75,1.1,-Z+.72,'x',chrome);
+  evBox(deco,2.1,1.1,.04,0xc8a97e,bx,1.75,-Z+.04,{roughness:.9}); [[-.7,'w'],[-.35,'s'],[0,'w'],[.35,'h'],[.7,'s']].forEach(([a,t])=>{ evBox(deco,.05,t==='h'?.18:.45,.03,t==='s'?0xffc21a:0x90a4ae,bx+a,1.75,-Z+.08,chrome); if(t==='h') evBox(deco,.2,.08,.05,0x607d8b,bx+a,1.88,-Z+.09,chrome); });
+  // shelving with boxes and paint cans
+  const sx = X-1.3; [0,.6,1.2,1.8].forEach(y=>evBox(deco,1.4,.04,.45,0x78909c,sx,.1+y,-Z+.3,chrome)); [-.68,.68].forEach(a=>evBox(deco,.04,1.9,.45,0x546e7a,sx+a,.95,-Z+.3));
+  [[-.4,.33,0xc9a26b,.35],[.1,.33,0xb8925a,.3],[.45,.95,0x2fb36b,.2],[-.3,.95,0x1f86c2,.22],[.3,1.55,0xff8a3d,.2],[-.35,1.55,0xc9a26b,.32]].forEach(([a,y,c,h])=> c===0xc9a26b||c===0xb8925a ? evBox(deco,.38,h,.34,c,sx+a,y-.05+h/2-.12,-Z+.3,{roughness:.95}) : evCyl(deco,.1,.1,h,c,sx+a,y+h/2-.15,-Z+.3,'y',{roughness:.5}));
+  // tyre stack with rims
+  [0,1,2].forEach(i=>{ tor(.3,.12,0x1d2228,X-.75,.13+i*.25,-Z+1.5,Math.PI/2); evCyl(deco,.2,.2,.2,0xb0bec5,X-.75,.13+i*.25,-Z+1.5,'y',chrome); });
+  // wall charger with screen, holster and coiled cable
+  evBox(deco,.42,.7,.18,0xf5f7f8,X-.08,1.2,Z-1.6,{roughness:.35}); evBox(deco,.02,.22,.26,0x0d2a3a,X-.18,1.38,Z-1.6,{emissive:0x1f86c2,emissiveIntensity:.6}); evSph(deco,.04,0x8cff8c,X-.18,1.05,Z-1.6,{emissive:0x2fb36b,emissiveIntensity:1.2});
+  tor(.18,.025,0x263238,X-.2,.75,Z-1.6,0,Math.PI/2); evBox(deco,.12,.18,.1,0x263238,X-.2,1.0,Z-1.42);
+  // fire extinguisher and oil drum
+  evCyl(deco,.1,.1,.5,0xd32f2f,-X+.25,.25,Z-1.4,'y',{roughness:.35}); evCyl(deco,.04,.05,.08,0x222,-X+.25,.54,Z-1.4,'y');
+  evCyl(deco,.3,.3,.85,0x1f6f8b,-X+.45,.43,Z-2.3,'y',{roughness:.5}); [.12,.43,.74].forEach(y=>tor(.3,.015,0x16596f,-X+.45,y,Z-2.3,Math.PI/2));
+  // plant: pot plus layered leaves
+  evCyl(deco,.22,.16,.35,0xd9825b,-X+.6,.18,Z-.6,'y'); [[0,.55,0,.3],[.15,.75,.05,.22],[-.14,.72,-.04,.22],[0,.92,0,.18]].forEach(([a,y,b,r])=>evSph(deco,r,0x43a047,-X+.6+a,y,Z-.6+b,{roughness:.8}));
+  // hanging industrial lamps
+  [-2.2,0,2.2].forEach(x=>{ evCyl(deco,.01,.01,.9,0x333,x,H/s-.45,-Z*.55,'y'); evCyl(deco,.06,.32,.22,0x2f6f86,x,H/s-1,-Z*.55,'y',{roughness:.4, side:THREE.DoubleSide}); evSph(deco,.09,0xfff6d5,x,H/s-1.08,-Z*.55,{emissive:0xffe9a8,emissiveIntensity:1.5}); });
+  const lamp = new THREE.PointLight(0xffe9c4, .45, 14*s); lamp.position.set(0, H-1.1*s, 0); sc.add(lamp);
   return {W, D, s};
 }
 /* ---------- Mechanic: walks in, fixes the part, walks out ---------- */
@@ -9887,11 +9925,11 @@ function evMechanic(){
 function evMechTick(M, dt, t){
   if(!M || !M.g.visible) return;
   const g = M.g, [lA,lB] = g.userData.legs, [aA,aB] = g.userData.arms;
-  if(M.st==='work'){ M.t -= dt; aA.rotation.z = -1.2 + Math.sin(t*14)*.5; lA.rotation.z = lB.rotation.z = 0; if(M.t<=0){ M.st = 'out'; M.to = M.home; } if(M.onWork && Math.random()<dt*6) M.onWork(); return; }
-  const dx = M.to[0]-g.position.x, dz = M.to[1]-g.position.z, d = Math.hypot(dx,dz), sp = 2.4*M.s;
-  if(d < .05){ if(M.st==='in'){ M.st = 'work'; M.t = 1.4; g.rotation.y = Math.atan2(-(M.face[0]-g.position.x), -(M.face[1]-g.position.z)) + Math.PI/2; } else g.visible = false; return; }
+  if(M.st==='work'){ M.t -= dt; aA.rotation.z = -1.2 + Math.sin(t*14)*.5; lA.rotation.z = lB.rotation.z = 0; if(M.t<=0){ M.st = 'out'; M.path = [[M.home[0], M.g.position.z]]; M.to = [M.g.position.x, M.g.position.z]; M.path.push(M.home); M.to = M.path.shift(); sfxPlus('done'); } if(M.onWork && Math.random()<dt*6){ M.onWork(); sfxPlus('ratchet'); } return; }
+  const dx = M.to[0]-g.position.x, dz = M.to[1]-g.position.z, d = Math.hypot(dx,dz), sp = 6*M.s;
+  if(d < .05){ if(M.path && M.path.length){ M.to = M.path.shift(); return; } if(M.st==='in'){ M.st = 'work'; M.t = 1.0; g.rotation.y = Math.atan2(-(M.face[0]-g.position.x), -(M.face[1]-g.position.z)) + Math.PI/2; } else g.visible = false; return; }
   const k = Math.min(1, sp*dt/d); g.position.x += dx*k; g.position.z += dz*k; g.rotation.y = Math.atan2(-dz, dx);
-  const sw = Math.sin(t*10)*.6; lA.rotation.z = sw; lB.rotation.z = -sw; aA.rotation.z = -sw*.7; aB.rotation.z = sw*.7;
+  const sw = Math.sin(t*18)*.7; lA.rotation.z = sw; lB.rotation.z = -sw; aA.rotation.z = -sw*.7; aB.rotation.z = sw*.7;
 }
 /* ---------- Vehicle bodies: x = forward, y = up, z = side. Returns wheels, props, slots, motor positions ---------- */
 const EV_BODY = {
@@ -10278,11 +10316,15 @@ function evBay3D(full){
     reps.forEach((pos,i)=>{ const pm = evPartMesh(s, p, sz); pm.g.userData.pick = s; at(pm.g, pos); if(pm.fan) EVB.fans.push(pm.fan); });
     EVB.slotPos[s] = B.slots[s]; });
   D.links.forEach(l=>{ const a = EVB.slotPos[l.a], b = EVB.slotPos[l.b]; if(!a || !b) return; const cm = evCableMesh(a, b, l.t, sz, .15); G.add(cm); EVB.cables.push(cm); });
-  sc.add(G);
+  sc.add(G); EVB.G = G;
   if(EVB.room && !EVB.mech){ const g = evMechanic(); sc.add(g); EVB.mech = {g, s:1, st:'idle', home:[EVB.room.W*.75, EVB.room.D*.75]}; }
 }
-function evMechGo(slot){ const M = EVB && EVB.mech, p = EVB && EVB.slotPos && EVB.slotPos[slot]; if(!M || !p) return; const side = EV3.cam && EV3.cam.position.z>0 ? -1 : 1, half = (EVB.body.sz||1)*.9+.45;
-  M.to = [p[0], side*(Math.abs(p[2])+half)]; M.face = [p[0], p[2]]; M.st = 'in'; if(!M.g.visible){ M.g.position.set(M.home[0], 0, M.home[1]); M.g.visible = true; } M.onWork = ()=>ev3Spark(p); }
+function evMechGo(slot){ const M = EVB && EVB.mech, p = EVB && EVB.slotPos && EVB.slotPos[slot]; if(!M || !p || !EVB.G) return;
+  const box = new THREE.Box3().setFromObject(EVB.G), wp = EVB.G.localToWorld(new THREE.Vector3(p[0],p[1],p[2])), side = EV3.cam && EV3.cam.position.z>0 ? -1 : 1;
+  const laneZ = side>0 ? box.max.z+.9 : box.min.z-.9, x = Math.max(box.min.x+.2, Math.min(box.max.x-.2, wp.x));
+  M.home = [M.home[0], side*Math.abs(M.home[1])];
+  if(!M.g.visible){ M.g.position.set(M.home[0], 0, M.home[1]); M.g.visible = true; }
+  M.path = [[M.g.position.x, laneZ], [x, laneZ]]; M.to = M.path.shift(); M.face = [wp.x, wp.z]; M.st = 'in'; M.onWork = ()=>ev3Spark(p); sfxPlus('step'); }
 function evBayTick(dt){
   if(!EVB || !EVB.body) return;
   const run = EVB.run, v = run ? run.v : 0, B = EVB.body, V = EVB.V, mot = EV_PARTS[EVB.D.parts.mot];
@@ -12179,6 +12221,7 @@ function fglFirstRun(){
 if('serviceWorker' in navigator && location.protocol==='https:' && !/claude\.(ai|site)|claudeusercontent/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- 1-minute animated intro: Ari + Mira ---------- */
 function fglIntro(done){
+  if(!fglIntro.tried && location.protocol==='https:'){ fglIntro.tried = 1; fetch('intro.mp4',{method:'HEAD'}).then(r=>{ if(r.ok) fglIntroVideo(done); else fglIntro(done); }).catch(()=>fglIntro(done)); return; }
   const A = wsWorlds.grid.image, M = wsWorlds.ev.image, el = document.createElement('div'); el.className = 'fi'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Intro');
   const S = [
     ['night','2026. Most of our power still comes from burning coal, oil and gas.',7],
@@ -12188,13 +12231,13 @@ function fglIntro(done){
     ['five','Clean power + electric motion... together we can power up the planet!',8],
     ['green','80 missions in real places. You design it, wire it, test it, and fix it.',8],
     ['title','',99]];
-  el.innerHTML = `<div class="fi-sky"></div><div class="fi-sun"></div><div class="fi-earth"><i></i><i></i><i></i></div>${[0,1,2,3,4].map(i=>`<b class="fi-smoke" style="--i:${i}"></b>`).join('')}
+  el.innerHTML = `<div class="fi-cam"><div class="fi-sky"></div><div class="fi-sun"></div><div class="fi-earth"><i></i><i></i><i></i></div>${[0,1,2,3,4].map(i=>`<b class="fi-smoke" style="--i:${i}"></b>`).join('')}
    <div class="fi-icons"><span>☀️</span><span>🌬️</span><span>🔋</span><span>💧</span></div><div class="fi-icons r"><span>🛵</span><span>🚌</span><span>⛴️</span><span>✈️</span></div>
-   <img class="fi-ari" src="${A}" alt="Ari"><img class="fi-mira" src="${M}" alt="Mira"><div class="fi-boom">✋💥🤚</div>
+   <img class="fi-ari" src="${A}" alt="Ari"><img class="fi-mira" src="${M}" alt="Mira"><div class="fi-boom">✋💥🤚</div></div><div class="fi-flash"></div><div class="fi-bars"></div>
    <p class="fi-cap" aria-live="polite"></p><div class="fi-title"><h1>PowerUp Planet</h1><h2>Future Green Leaders</h2><button class="big" id="fiGo">Let's go! ▶</button></div><button class="fi-skip" id="fiSkip">Skip intro ⏭</button>`;
   document.body.appendChild(el);
   let k = 0, tm = 0; const end = () => { clearTimeout(tm); el.remove(); prog.introSeen = 1; save(); done && done(); };
-  const step = () => { const [cls, cap, sec] = S[k]; el.dataset.s = cls; el.querySelector('.fi-cap').textContent = cap; if(cls==='five'){ setTimeout(()=>{ try{ sfx.win(); confetti(80); }catch(e){} }, 1600); } else try{ sfx.click(); }catch(e){} if(++k < S.length) tm = setTimeout(step, sec*1000); };
+  const step = () => { const [cls, cap, sec] = S[k]; el.dataset.s = cls; sfxPlus(cls==='title'?'rise':cls==='five'?'whoosh':k%2?'swoosh':'whoosh'); if(cls==='five') setTimeout(()=>{ sfxPlus('clap'); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }, 1350); if(cls==='title') setTimeout(()=>sfxPlus('sparkle'), 900); el.querySelector('.fi-cap').textContent = cap; if(cls==='five'){ setTimeout(()=>{ try{ sfx.win(); confetti(80); }catch(e){} }, 1600); } else try{ sfx.click(); }catch(e){} if(++k < S.length) tm = setTimeout(step, sec*1000); };
   $('#fiSkip').onclick = end; $('#fiGo').onclick = end; try{ actx(); }catch(e){} step();
 }
 /* ---------- Interactive CO₂ explorer (EV vs petrol over the vehicle's life) ---------- */
@@ -12243,6 +12286,9 @@ EVA.calc = () => { const c = EVB && EVB.lastCo2; if(!c || !c.life) return;
 EVA.sources = () => modal(`<h2>📚 Formulas and sources</h2><p class="small">The simulations use textbook equations with real published data. They are simplified models for learning (no full electrochemistry or FEM), so treat numbers as good estimates, not design sign-off.</p>
 <h3>Formulas used</h3><ul class="small"><li>Driving power: P = (m·g·Crr + ½·ρ·CdA·v² + m·g·sinθ + m·a)·v / η</li><li>Pack: V = S × V<sub>cell</sub>, E = S × P × V<sub>cell</sub> × Ah; heat = I²·R</li><li>Precharge: V<sub>c</sub> = V(1 − e<sup>−t/RC</sup>); SOC by coulomb counting ∫I·dt corrected with the OCV curve</li><li>Motor: n<sub>sync</sub> = 120·f / poles; back-EMF ∝ speed; V/f constant up to base speed, then field weakening</li><li>Electromagnetism: B = μ₀·I/(2πr) (wire), B = μ₀·μ<sub>r</sub>·N·I/L (coil, iron saturates near 1.7 T), ε = −N·dΦ/dt (Faraday)</li><li>Transmission: I = P/(√3·V), loss = 3·I²·R; life-cycle CO₂ = making + use × km</li></ul>
 <h3>Data sources</h3><ul class="small"><li>Grid carbon intensity: Ember, Global Electricity Review (2024) and EEA</li><li>Fuel CO₂ (well-to-wheel): EU JEC Well-to-Wheels v5 (2020), IPCC AR5 factors</li><li>Battery manufacturing CO₂ and EV vs petrol life cycle: ICCT (2021) "A global comparison of the life-cycle GHG emissions of cars"; IEA Global EV Outlook 2024</li><li>Battery prices: BloombergNEF Battery Price Survey (Dec 2024: $115/kWh pack average; Dec 2025: $108/kWh). Game cell prices: LFP $58, NMC $100 per kWh</li><li>Solar, wind, hydro, geothermal capital cost: IRENA <i>Renewable Power Generation Costs in 2024</i> (utility PV ~$690/kW world average, onshore wind ~$1,040/kW, offshore ~$2,850/kW) and NREL Annual Technology Baseline 2024. Game uses regional 2024–25 values (e.g. PV $550/kW in India, onshore wind $1,400/kW in Europe)</li><li>Nuclear and SMR: IEA/NEA <i>Projected Costs of Generating Electricity</i> 2020 and recent Western builds</li><li>Cell data (voltage, Wh/kg, cycles): manufacturer datasheets (CATL, LG, Panasonic, Toshiba SCiB) and Plett, <i>Battery Management Systems</i> (2015)</li><li>Motors and inverters: Chapman, <i>Electric Machinery Fundamentals</i>; Mohan, <i>Power Electronics</i>; Hendershot and Miller, <i>Design of Brushless PM Motors</i></li><li>Charging: IEC 61851-1 (control pilot), ISO 15118, CharIN MCS, SAE J3105</li></ul><button class="big" onclick="closeModal()">Close</button>`);
+
+function fglIntroVideo(done){ const el = document.createElement('div'); el.className = 'fi fi-vid'; el.innerHTML = `<video src="intro.mp4" autoplay playsinline controls></video><button class="fi-skip">Skip intro ⏭</button>`; document.body.appendChild(el);
+  const end = () => { el.remove(); prog.introSeen = 1; save(); done && done(); }; el.querySelector('video').onended = end; el.querySelector('.fi-skip').onclick = end; }
 /* ---------- ⓘ component cards: how it works, where it shines, trade-offs ---------- */
 // [how it works, best for, watch out, explainer key]
 const EV_HOW = {
@@ -12327,6 +12373,37 @@ function evCoach(i){
   if(s.slot){ setTimeout(()=>{ $$('[data-ev=tab]').forEach(e=>e.classList.toggle('coach-glow', e.dataset.v===({inlet:'chg',obc:'chg',pdu:'ctl',vcu:'ctl',dcdc:'ctl',lvb:'ctl',gear:'drv',pto:'x',pv:'x'}[s.slot]||s.slot))); }, 50); }
 }
 EVA.coach = v => evCoach(+v||0);
+/* ---------- Richer sound effects: noise-based whooshes, tools, impacts, chimes ---------- */
+let fxNoiseBuf = null;
+function fxNoise(dur, {f0=800, f1=800, q=1, type='bandpass', vol=.25, when=0, attack=.01}={}){
+  if(muted) return; const a = actx(); if(!a) return;
+  if(!fxNoiseBuf){ fxNoiseBuf = a.createBuffer(1, a.sampleRate*2, a.sampleRate); const d = fxNoiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1; }
+  const t = a.currentTime + when, src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = fxNoiseBuf; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(Math.max(40,f1), t+dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+attack); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+  src.connect(fl); fl.connect(g); g.connect(a.destination); src.start(t, Math.random()); src.stop(t+dur+.05);
+}
+const SFX2 = {
+  whoosh:()=>fxNoise(.55,{f0:300,f1:3200,q:1.2,vol:.3,attack:.2}),
+  swoosh:()=>fxNoise(.35,{f0:2500,f1:400,q:1.5,vol:.25,attack:.05}),
+  ratchet:()=>{ for(let i=0;i<4;i++) fxNoise(.03,{f0:3500,f1:3000,q:6,vol:.22,when:i*.055,attack:.002}); },
+  drill:()=>{ tone(180,.5,'sawtooth',.05,0,240); fxNoise(.5,{f0:1800,f1:2200,q:3,vol:.08}); },
+  step:()=>{ fxNoise(.06,{f0:400,f1:200,q:2,vol:.15,attack:.003}); fxNoise(.06,{f0:400,f1:200,q:2,vol:.12,when:.18,attack:.003}); },
+  clunk:()=>{ tone(110,.18,'sine',.35,0,60); fxNoise(.12,{f0:900,f1:300,q:2,vol:.2,attack:.003}); },
+  clap:()=>{ fxNoise(.18,{f0:1500,f1:900,q:.8,vol:.6,attack:.002}); tone(80,.3,'sine',.4,0,40); },
+  done:()=>[880,1175,1568].forEach((f,i)=>tone(f,.35,'sine',.12,i*.09)),
+  pop:()=>tone(600,.08,'sine',.2,0,1400),
+  rise:()=>{ tone(220,1.2,'triangle',.08,0,880); fxNoise(1.2,{f0:200,f1:4000,q:.7,vol:.12,attack:.9}); },
+  boom2:()=>{ tone(60,.9,'sine',.5,0,30); fxNoise(.8,{f0:600,f1:80,q:.7,vol:.35,attack:.005}); },
+  sparkle:()=>[1568,1976,2349,2637,3136].forEach((f,i)=>tone(f,.25,'sine',.06,i*.05)),
+  zapHum:()=>{ tone(100,.6,'sawtooth',.04); tone(150,.6,'sawtooth',.03); }
+};
+function sfxPlus(k){ try{ (SFX2[k]||(()=>{}))(); }catch(e){} }
+// richer core sounds for every action
+sfx.pick = ()=>{ tone(520,.12,'triangle',.13,0,880); SFX2.swoosh(); };
+sfx.drop = ()=>{ SFX2.clunk(); };
+const _win = sfx.win; sfx.win = ()=>{ _win(); SFX2.sparkle(); };
+const _boom = sfx.boom; sfx.boom = ()=>{ _boom(); SFX2.boom2(); };
 /* =================== BOOT (runs after every fragment is defined) =================== */
 setMuteIcon(); heroSvg(); goHome();
 openWorldHub();
