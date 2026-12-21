@@ -1130,6 +1130,7 @@ body{background:radial-gradient(ellipse at 85% -5%,#fff4c2 0,transparent 40%),li
 .call-help.ari{background:#ffb300;box-shadow:0 6px 0 #c68400,0 10px 24px #0004}.call-help img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:center 15%;border:3px solid #fff}
 .call-help:hover{transform:scale(1.06)}@keyframes callBob{50%{transform:translateY(-4px)}}
 .call-opts{display:grid;gap:10px;margin-top:12px}.call-opts .big{width:100%;margin:0}
+.stv.px .w3c{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 </style>
 </head>
 <body>
@@ -12695,125 +12696,174 @@ const _evsOpen = evsOpen; evsOpen = m => { _evsOpen(m); HELP_MODE = 'site'; help
 const _dfix = EVA.dfix; EVA.dfix = v => { _dfix(v); const S = EVDS; if(S && !(S.m.causes[S.cause][1] && S.m.fixes[+v][1])) helpOffer(S.tries); };
 const _rp = EVA.rpitch; EVA.rpitch = () => { _rp(); const {m, d, r} = EVBR; if(!m.goals.every(g=>g.ok(r,d))){ EVBR.fails = (EVBR.fails||0)+1; helpOffer(EVBR.fails); } };
 const _sfr = evsFinishRun; evsFinishRun = () => { _sfr(); const h = $('#mbox h2'); if(EVSS && h && /Not there yet/.test(h.textContent)){ EVSS.fails = (EVSS.fails||0)+1; helpOffer(EVSS.fails); } };
-/* ---------- Pixel-art isometric island for the story and intro: procedural, animated, with camera moves ---------- */
-const PXW = (()=>{
-  const N = 44, TW = 12, TH = 6, OX = N*TW/2 + 20, OY = 40, WW = N*TW + 40, WH = N*TH + 90;
-  let r = 7; const rn = () => (r = (r*16807)%2147483647)/2147483647;
-  const noise = []; for(let i=0;i<(N+1)*(N+1);i++) noise.push(rn());
-  const nz = (x,y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x-xi, fy = y-yi, g = (a,b) => noise[(Math.min(N,b))*(N+1)+Math.min(N,a)], sm = t => t*t*(3-2*t);
-    return (g(xi,yi)*(1-sm(fx)) + g(xi+1,yi)*sm(fx))*(1-sm(fy)) + (g(xi,yi+1)*(1-sm(fx)) + g(xi+1,yi+1)*sm(fx))*sm(fy); };
-  const H = []; for(let y=0;y<N;y++){ H[y] = []; for(let x=0;x<N;x++){ const dx = (x-N/2)/(N/2), dy = (y-N/2)/(N/2), d = Math.sqrt(dx*dx*1.1+dy*dy); H[y][x] = (nz(x/5,y/5)*.55 + nz(x/2.5,y/2.5)*.25 + .45) - d*.85; } }
-  const ZF = [[13,24],[17,30],[24,20],[29,25],[20,14],[13,16],[22,23],[30,15]], PK = [[33,10,.5],[9,31,.35]];
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++){ let h = Math.min(H[y][x], .4); PK.forEach(([a,b,k])=>{ const d = Math.hypot(x-a,y-b); if(d<6) h = Math.max(h, .3 + k*(1-d/6)*1.4); });
-    ZF.forEach(([a,b])=>{ const d = Math.hypot(x-a,y-b); if(d<4.5) h = Math.max(.14, Math.min(h, .3)); }); H[y][x] = h; }
-  const T = (x,y) => { const h = H[y][x]; return h<.06 ? 'w' : h<.11 ? 's' : h<.42 ? 'g' : h<.55 ? 'f' : 'm'; };
-  const lev = (x,y) => { const h = H[y][x]; return h<.11 ? 0 : h<.3 ? 1 : h<.45 ? 2 : h<.55 ? 3 : 4 + Math.floor((h-.55)*20); };
-  const iso = (x,y,e=0) => [Math.round((x-y)*TW/2 + OX), Math.round((x+y)*TH/2 + OY - e*3)];
-  // zones on land (tile coords)
-  const Z = {village:[13,24], farm:[17,30], city:[24,20], industry:[29,25], solar:[20,14], wind:[13,16], port:[33,31], garage:[22,23], pad:[30,15]};
-  const R = (g,c,x,y,w,h) => { g.fillStyle = c; g.fillRect(x|0,y|0,w,h); };
-  const tree = (g,x,y,c) => { R(g,'#5d3a1a',x,y-3,1,3); R(g,c,x-2,y-7,5,4); R(g,c,x-1,y-8,3,1); R(g,'#9be37a',x-1,y-7,2,1); };
-  const pine = (g,x,y) => { R(g,'#5d3a1a',x,y-2,1,2); R(g,'#1f7a4a',x-2,y-4,5,2); R(g,'#25905a',x-1,y-6,3,2); R(g,'#2fae6a',x,y-8,1,2); };
-  const house = (g,x,y,roof) => { R(g,'#fff1d6',x-3,y-5,6,5); R(g,'#e6d2b0',x+1,y-5,2,5); R(g,roof,x-4,y-8,8,3); R(g,'#00000033',x,y-8,4,3); R(g,'#6d4c41',x-1,y-2,2,2); R(g,'#ffe082',x-3,y-4,1,1); };
-  const tower = (g,x,y,h,c,lit) => { R(g,c,x-4,y-h,5,h); R(g,'#00000033',x+1,y-h,3,h); R(g,'#ffffff55',x-4,y-h,5,1); for(let yy=y-h+2;yy<y-1;yy+=2) for(let xx=x-3;xx<x+3;xx+=2) R(g,lit&&((xx*7+yy*3)%5)?'#fff59d':'#9fb7c9',xx,yy,1,1); };
-  const factory = (g,x,y) => { R(g,'#a1563a',x-6,y-6,10,6); R(g,'#7a3f2a',x+2,y-6,3,6); R(g,'#5d4037',x-6,y-8,10,2); R(g,'#8d6e63',x+3,y-15,2,9); R(g,'#ffcc80',x-4,y-4,2,1); R(g,'#ffcc80',x-1,y-4,2,1); };
-  const solar = (g,x,y) => { R(g,'#90a4ae',x,y-2,1,2); R(g,'#1a3a8f',x-3,y-4,7,2); R(g,'#5c7cfa',x-3,y-4,7,1); };
-  const field = (g,x,y,c) => { for(let i=0;i<3;i++) R(g,i%2?c:'#c5e1a5',x-4+i*3,y-1,3,1); };
-  const rock = (g,x,y) => { R(g,'#78909c',x-2,y-3,4,3); R(g,'#b0bec5',x-1,y-3,2,1); };
-  function bake(st){
-    const c = document.createElement('canvas'); c.width = WW; c.height = WH; const g = c.getContext('2d'); const objs = [], fx = {smoke:[], turb:[], lights:[]};
-    for(let s=0;s<2*N;s++) for(let y=0;y<N;y++){ const x = s-y; if(x<0||x>=N) continue; const t = T(x,y), e = lev(x,y), [px,py] = iso(x,y,e);
-      const top = {w:'#2196f3', s:'#f4d58d', g:(x+y)%2?'#7fd14b':'#74c641', f:(x+y)%2?'#4caf50':'#43a047', m:e>6?'#eef4f6':(x+y)%2?'#8d9ba3':'#7d8b93'}[t];
-      if(t!=='w'){ R(g,t==='s'?'#c9a55e':'#8d6e3f',px-TW/2,py+1,TW,e*3+2); R(g,'#00000022',px,py+1,TW/2,e*3+2); }
-      g.fillStyle = top; g.beginPath(); g.moveTo(px,py-TH/2); g.lineTo(px+TW/2,py); g.lineTo(px,py+TH/2); g.lineTo(px-TW/2,py); g.closePath(); g.fill();
-      if(t==='w' && H[y][x]>-.05) R(g,'#64b5f6',px-2,py,4,1);
-      const near = (z,r) => Math.hypot(x-Z[z][0], y-Z[z][1]) < r, k = (x*31+y*17)%7;
-      if(t==='g'||t==='f'){
-        if(near('city',4)) objs.push([s,()=>tower(g,px,py,10+((x*7+y*13)%14),st.dirty?['#78909c','#8d9ea8','#6f7f89'][k%3]:['#4fc3f7','#81d4fa','#ffb74d','#ce93d8','#80cbc4'][k%5],st.night||!st.dirty)]);
-        else if(near('industry',2.6) && k<4) objs.push([s,()=>{ if(st.dirty){ factory(g,px,py); fx.smoke.push([px+4,py-15]); } else solar(g,px,py); }]);
-        else if(near('village',3) && k<4){ objs.push([s,()=>house(g,px,py,['#e53935','#ff7043','#8e24aa','#f4511e'][k%4])]); if(st.night) fx.lights.push([px-3,py-4]); }
-        else if(near('farm',2.6)) objs.push([s,()=>field(g,px,py,'#ffd54f')]);
-        else if(near('solar',2.4) && st.solar) objs.push([s,()=>solar(g,px,py)]);
-        else if(near('wind',3) && st.wind && k<2) fx.turb.push([px,py]);
-        else if(t==='f' || k===0) objs.push([s,()=> (x+y)%3 ? tree(g,px,py,['#2e7d32','#388e3c','#43a047'][k%3]) : pine(g,px,py)]);
-      } else if(t==='m' && k<2) objs.push([s,()=>rock(g,px,py)]);
-    }
-    objs.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
-    if(st.lines){ g.strokeStyle = '#37474f'; g.lineWidth = 1; g.beginPath(); const a = iso(...Z.solar,2), b = iso(...Z.village,2); g.moveTo(a[0],a[1]-8); g.lineTo(b[0],b[1]-8); g.stroke(); }
-    return {c, fx};
-  }
-  let cache = {};
-  function view(cv, st, cam, t){
-    const key = JSON.stringify(st); if(!cache[key]) cache = {[key]:bake(st)}; const {c, fx} = cache[key];
-    const g = cv.getContext('2d'), W = cv.width, Hh = cv.height; g.imageSmoothingEnabled = false;
-    const sky = g.createLinearGradient(0,0,0,Hh); const night = st.night, dirty = st.dirty;
-    sky.addColorStop(0, night ? '#0b1640' : dirty ? '#8a8f8f' : '#ff9e6b'); sky.addColorStop(.45, night ? '#283b7a' : dirty ? '#b9b7a8' : '#ffd59a'); sky.addColorStop(1, night ? '#3c4f9a' : dirty ? '#9fb3b8' : '#7fd3ff'); g.fillStyle = sky; g.fillRect(0,0,W,Hh);
-    if(night) for(let i=0;i<60;i++) R(g,(i+((t*3)|0))%9?'#ffffff':'#fff59d',(i*97)%W,(i*53)%(Hh*.6),1,1);
-    else { const sx = W*.78, sy = Hh*.2 + Math.sin(t*.3)*2; for(let rr=22;rr>9;rr-=4){ g.fillStyle = `rgba(255,214,90,${.08})`; g.beginPath(); g.arc(sx,sy,rr+Math.sin(t*2)*1.5,0,7); g.fill(); } g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(sx,sy,9,0,7); g.fill(); g.fillStyle = '#ffd54f'; g.beginPath(); g.arc(sx,sy,7,0,7); g.fill(); }
-    for(let i=0;i<5;i++){ const cx = ((i*130 + t*(6+i*2)) % (W+80)) - 40, cy = 18+i*11; g.fillStyle = dirty ? '#9e9e9e' : '#ffffffdd'; [[0,0,14,4],[3,-3,8,3],[-4,1,22,3]].forEach(([a,b,w,h])=>R(g,g.fillStyle,cx+a,cy+b,w,h)); }
-    // sea
-    g.fillStyle = night ? '#173a6b' : '#1e88e5'; g.fillRect(0,Hh*.42,W,Hh); for(let i=0;i<70;i++){ const wx = (i*61 + Math.sin(t+i)*4)%W, wy = Hh*.45 + (i*37)%(Hh*.55); R(g,'#90caf9',wx,wy,3,1); }
-    // camera: world -> view
-    const z = cam[2], ox = cam[0]*WW - W/(2*z), oy = cam[1]*WH - Hh/(2*z);
-    g.save(); g.scale(z,z); g.translate(-ox,-oy); g.drawImage(c,0,0); if(night){ g.fillStyle = 'rgba(10,20,70,.5)'; g.fillRect(0,0,WW,WH); }
-    fx.turb.forEach(([x,y],i)=>{ R(g,'#f5f7fa',x,y-14,1,14); const a = t*4+i; for(let k=0;k<3;k++){ const b = a+k*2.094; g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.beginPath(); g.moveTo(x+.5,y-14); g.lineTo(x+.5+Math.cos(b)*6,y-14+Math.sin(b)*6); g.stroke(); } });
-    fx.smoke.forEach(([x,y],i)=>{ for(let k=0;k<5;k++){ const p = ((t*.6 + k/5 + i*.13)%1); g.fillStyle = `rgba(90,90,90,${.6*(1-p)})`; g.beginPath(); g.arc(x+p*10, y-p*22, 1.5+p*4, 0, 7); g.fill(); } });
-    fx.lights.forEach(([x,y],i)=>{ if((t*2+i)%3>.4) { g.fillStyle = 'rgba(255,220,80,.35)'; g.beginPath(); g.arc(x,y,3,0,7); g.fill(); R(g,'#ffeb3b',x,y,2,2); } });
-    if(st.evs) for(let i=0;i<4;i++){ const p = (t*.08 + i/4)%1, a = iso(...Z.village,1), b = iso(...Z.city,1), x = a[0]+(b[0]-a[0])*p, y = a[1]+(b[1]-a[1])*p; R(g,['#26c6da','#7e57c2','#66bb6a','#ffca28'][i],x-2,y-3,4,2); R(g,'#222',x-2,y-1,1,1); R(g,'#222',x+1,y-1,1,1); }
-    for(let i=0;i<3;i++){ const p = (t*.03 + i/3)%1, [px,py] = iso(Z.port[0]+4+p*8, Z.port[1]-6+i*5, 0); R(g,'#fff',px-3,py-2,6,2); R(g,'#e53935',px-3,py,6,1); R(g,'#fff',px,py-6,1,4); R(g,'#ffcc80',px+1,py-6,3,3); }
-    if(st.rocket!==undefined){ const [px,py] = iso(...Z.pad,2), lift = Math.max(0, (t-st.rocket))*12; R(g,'#90a4ae',px-4,py-2,8,2); const ry = py-14-lift*lift*.1; R(g,'#eceff1',px-1,ry,3,12); R(g,'#e53935',px-1,ry-2,3,2); R(g,'#90a4ae',px-3,ry+8,2,4); R(g,'#90a4ae',px+2,ry+8,2,4); if(lift>0) for(let k=0;k<6;k++){ R(g,k%2?'#ffca28':'#ff7043',px-1+((k*3)%3)-1,ry+12+k*2,3,2); g.fillStyle = 'rgba(200,200,200,.5)'; g.beginPath(); g.arc(px+(k-3)*3, py-2, 3+k, 0, 7); g.fill(); } }
-    g.restore();
-    if(dirty){ g.fillStyle = 'rgba(120,110,90,.28)'; g.fillRect(0,0,W,Hh); }
-  }
-  return {view, Z, WW, WH};
-})();
-// story scenes in pixel style: [state, camera from [x,y,zoom], camera to, caption, sound, faces]
-const PX_EPS = {
- 1:[[{},[.5,.45,1],[.32,.6,2.4],'Pune, India. In a little town, a shy boy named Ari loved the Sun. He built a tiny solar panel for the school science fair...','whoosh',['ari']],
-    [{solar:1},[.4,.32,2.6],[.42,.38,3.2],'"It turns sunlight into electricity!" said Ari. But his toy car would not move.','pop',['ari']],
-    [{},[.55,.55,3],[.5,.5,2.2],'Mira, the girl at the next table, had a motor... but no power source.','ratchet',['mira']],
-    [{solar:1,evs:1},[.5,.5,3],[.5,.5,1.2],'Panel + motor = a car that drives on sunshine! That day they became best friends.','clap',['ari','mira']]],
- 2:[[{dirty:1},[.62,.6,1.2],[.66,.58,2.6],'Years later, the town had grown into a city... and it was choking. Coal smoke everywhere.','whoosh',[]],
-    [{dirty:1},[.55,.5,2.8],[.45,.55,2.2],'Every litre of petrol burnt puts about 2.3 kg of CO₂ into the air.','drill',[]],
-    [{dirty:1},[.5,.5,1.6],[.5,.5,1.1],'"We can fix this," said Ari. "Clean power and electric motion. Together."','rise',['ari','mira']]],
- 3:[[{solar:1},[.45,.3,1.4],[.42,.34,3],'Ari\'s first solar farm: row after row of panels on the hills.','pop',['ari']],
-    [{solar:1,lines:1},[.38,.4,2.6],[.3,.55,2.6],'A transformer steps the voltage up, and power lines carry it to the village.','zapHum',[]],
-    [{solar:1,lines:1,night:1},[.3,.55,2.8],[.32,.55,1.6],'That night, every house in the village had light.','sparkle',['ari']]],
- 4:[[{},[.5,.52,1.2],[.5,.52,3.2],'Mira opened a tiny garage in the middle of the city.','ratchet',['mira']],
-    [{evs:1},[.42,.56,3],[.56,.5,3],'Battery, motor, inverter... every cable has a reason. Her electric scooters hit the streets.','drill',['mira']],
-    [{evs:1,solar:1},[.5,.5,2.4],[.5,.5,1.2],'Then rickshaws, then buses: the whole fleet went electric.','whoosh',[]]],
- 5:[[{wind:1,solar:1,evs:1},[.3,.3,1.4],[.3,.38,2.8],'Ari\'s wind farms spin day and night.','whoosh',['ari']],
-    [{wind:1,solar:1,evs:1},[.6,.5,3],[.4,.55,2.2],'Clean air, quiet streets, buses that charge when the wind blows.','sparkle',['mira']],
-    [{wind:1,solar:1,evs:1,rocket:3},[.62,.35,3],[.6,.25,1.6],'And one day... they will power a rocket to explore the planets, so we learn how precious Earth is.','rise',[]],
-    [{wind:1,solar:1,evs:1},[.5,.5,2],[.5,.5,.9],'Now it is your turn, Future Green Leader!','sparkle',['ari','mira']]]
+/* ---------- Story world: one persistent low-poly 3D world (river city, coal district, solar hills, Mira's garage, harbour with offshore wind, rocket pad).
+   Each episode visits different places, the world changes over time, and the camera flies real 3D shots. ---------- */
+const W3 = {built:0};
+function w3Tex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
+function w3Build(){
+  const sc = new THREE.Scene(); W3.sc = sc; W3.anims = []; W3.tog = {}; const L = (k, o) => ((W3.tog[k] = W3.tog[k] || []).push(o), o);
+  const M = (c, o) => new THREE.MeshLambertMaterial(Object.assign({color:c}, o||{}));
+  const add = (geo, mat, x, y, z, par) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (par||sc).add(m); return m; };
+  const hemi = new THREE.HemisphereLight(0xdff3ff, 0x7aa55a, .75), sun = new THREE.DirectionalLight(0xfff1d6, .9); sun.position.set(-60, 90, 40); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0008;
+  Object.assign(sun.shadow.camera, {left:-110, right:110, top:90, bottom:-90, far:300}); sc.add(hemi, sun); W3.hemi = hemi; W3.sun = sun;
+  // ground, sea, river with sandy banks
+  add(new THREE.PlaneGeometry(400, 400), M(0x2c9be6), 0, -.6, 0).rotation.x = -Math.PI/2;
+  const gnd = add(new THREE.BoxGeometry(200, 2, 170), M(0x7fd05a), -30, -1, 0); gnd.castShadow = false;
+  add(new THREE.BoxGeometry(6, 1.6, 170), M(0xf2d48a), 72, -1.1, 0).castShadow = false;
+  const RV = []; for(let i=0;i<=60;i++){ const t = i/60, x = -130 + t*202, z = 8 + Math.sin(t*4.2)*16 - t*10; RV.push([x, z]); } W3.RV = RV;
+  const ribbon = (wd, y, col) => { const pos = []; for(let i=0;i<RV.length-1;i++){ const [x1,z1] = RV[i], [x2,z2] = RV[i+1], dx = x2-x1, dz = z2-z1, l = Math.hypot(dx,dz), nx = -dz/l*wd, nz = dx/l*wd;
+      pos.push(x1+nx,y,z1+nz, x1-nx,y,z1-nz, x2+nx,y,z2+nz,  x1-nx,y,z1-nz, x2-nx,y,z2-nz, x2+nx,y,z2+nz); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, M(col, {side:THREE.DoubleSide})); m.receiveShadow = true; sc.add(m); return m; };
+  ribbon(10.5, .02, 0xf2d48a); ribbon(8, .06, 0x34aee8); ribbon(5, .07, 0x45bdf0);
+  const nearRiver = (x, z, d) => RV.some(([a,b]) => Math.hypot(x-a, z-b) < d);
+  const rivZ = x => { let best = RV[0]; RV.forEach(p=>{ if(Math.abs(p[0]-x) < Math.abs(best[0]-x)) best = p; }); return best[1]; };
+  // bridges
+  [-60, 0, 45].forEach(x => { const z = rivZ(x); const b = add(new THREE.BoxGeometry(5, .6, 26), M(0x8a96a3), x, 1.2, z); [-9, 0, 9].forEach(o => add(new THREE.CylinderGeometry(.6, .8, 2, 8), M(0xbfc7cf), x, .2, z+o)); add(new THREE.BoxGeometry(.3, 1, 26), M(0xffffff), x-2.4, 1.9, z); add(new THREE.BoxGeometry(.3, 1, 26), M(0xffffff), x+2.4, 1.9, z); });
+  // roads
+  const road = (x1, z1, x2, z2) => { const l = Math.hypot(x2-x1, z2-z1), r = add(new THREE.BoxGeometry(l, .12, 3.2), M(0x55606b), (x1+x2)/2, .06, (z1+z2)/2); r.rotation.y = -Math.atan2(z2-z1, x2-x1); r.castShadow = false;
+    const d = add(new THREE.BoxGeometry(l, .13, .18), new THREE.MeshBasicMaterial({color:0xf5f5f5}), (x1+x2)/2, .07, (z1+z2)/2); d.rotation.y = r.rotation.y; d.castShadow = false; return [x1,z1,x2,z2]; };
+  const ROADS = [road(-10,-60,-10,-6), road(20,-60,20,-14), road(-25,-40,40,-40), road(-25,-22,40,-22), road(-60,40,-60,10), road(-95,30,-20,30), road(0,-4,0,40), road(45,-6,45,40), road(0,40,60,40)]; W3.ROADS = ROADS;
+  const blocked = (x, z) => nearRiver(x, z, 12) || ROADS.some(([a,b,c,d]) => { const l2 = (c-a)**2+(d-b)**2, t = Math.max(0, Math.min(1, ((x-a)*(c-a)+(z-b)*(d-b))/l2)); return Math.hypot(x-a-t*(c-a), z-b-t*(d-b)) < 3; });
+  // window textures for towers
+  const winT = (base, lit) => w3Tex(64, 128, (g,w,h) => { g.fillStyle = base; g.fillRect(0,0,w,h); for(let y=6;y<h-4;y+=12) for(let x=5;x<w-4;x+=14){ g.fillStyle = lit && (x*y)%5 ? '#ffe9a6' : 'rgba(25,60,95,.75)'; g.fillRect(x,y,9,7); } });
+  W3.winDay = winT('#ffffff', 0); W3.winNight = winT('#ffffff', 1); W3.towerMats = [];
+  // downtown towers (north bank)
+  const TC = [0x7fc8ef, 0xa5d6a7, 0xffcc80, 0xce93d8, 0x90caf9, 0xf48fb1, 0xfff59d, 0x80cbc4, 0xb0bec5];
+  for(let i=0;i<70;i++){ const x = -28 + (i%10)*7.5 + ((i*37)%3), z = -58 + Math.floor(i/10)*6.2 + ((i*13)%3); if(blocked(x, z)) continue; const h = 6 + ((i*53)%9)*3.4 + (Math.abs(x-5)<15 && z>-50 ? 8 : 0), w = 3.6 + (i%3)*.6, col = TC[i%TC.length];
+    const mat = new THREE.MeshLambertMaterial({color:col, map:W3.winDay}); W3.towerMats.push(mat); const top = M(col);
+    const t = new THREE.Mesh(i%7===3 ? new THREE.CylinderGeometry(w*.55, w*.6, h, 10) : new THREE.BoxGeometry(w, h, w), i%7===3 ? mat : [mat, mat, top, top, mat, mat]); t.position.set(x, h/2, z); t.castShadow = t.receiveShadow = true; sc.add(t);
+    if(i%4===0) add(new THREE.BoxGeometry(w*.5, 1.6, w*.5), M(0xeceff1), x, h+.8, z); if(i%5===1){ add(new THREE.BoxGeometry(w*.9, .4, w*.9), M(0x66bb6a), x, h+.2, z); add(new THREE.IcosahedronGeometry(.8, 0), M(0x43a047), x+.6, h+.9, z+.4); } if(i%6===2) add(new THREE.CylinderGeometry(.08, .08, 4, 4), M(0xcfd8dc), x, h+2, z); }
+  // ferris wheel park on the south bank
+  const fw = new THREE.Group(); fw.position.set(15, 13, 26); sc.add(fw); const wh = new THREE.Group(); fw.add(wh);
+  wh.add(new THREE.Mesh(new THREE.TorusGeometry(10, .25, 6, 40), M(0xffffff))); for(let i=0;i<16;i++){ const a = i/16*Math.PI*2, s = new THREE.Mesh(new THREE.BoxGeometry(.12, 10, .12), M(0xe0e0e0)); s.position.set(Math.cos(a)*5, Math.sin(a)*5, 0); s.rotation.z = a - Math.PI/2; wh.add(s); const cab = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), M(TC[i%TC.length])); cab.position.set(Math.cos(a)*10, Math.sin(a)*10, 0); wh.add(cab); }
+  [-1, 1].forEach(sd => { const l = add(new THREE.BoxGeometry(.5, 15, .5), M(0xffffff), 3*sd, -6.5, 1.6); l.rotation.z = -.2*sd; l.position.x = 3*sd; fw.add(l); });
+  W3.anims.push(t => { wh.rotation.z = t*.12; wh.children.forEach(c=>{ if(c.geometry.type==='BoxGeometry' && c.geometry.parameters.width>1) c.rotation.z = -t*.12; }); });
+  // village and old town (west), with the school fair
+  const house = (x, z, c, r) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = r||0; sc.add(g); const w = 2.4+((x*7|0)%3)*.4; add(new THREE.BoxGeometry(w, 2, 2.2), M(c), 0, 1, 0, g); const rf = add(new THREE.ConeGeometry(w*.85, 1.5, 4), M([0xe53935,0xff7043,0x8e24aa,0x1e88e5,0x43a047][(z*3|0)%5]), 0, 2.75, 0, g); rf.rotation.y = Math.PI/4; rf.scale.z = .75;
+    const lw = add(new THREE.BoxGeometry(.5, .5, .05), M(0x9fd3ff), .5, 1.2, 1.12, g); L('lights', lw); return g; };
+  for(let i=0;i<46;i++){ const x = -105 + (i%9)*6.5 + ((i*17)%3), z = 18 + Math.floor(i/9)*6 + ((i*7)%3); if(!blocked(x, z)) house(x, z, [0xfff3e0, 0xffe0b2, 0xf8bbd0, 0xe1f5fe, 0xfffde7][i%5], ((i*31)%4)*.2); }
+  const school = new THREE.Group(); school.position.set(-62, 0, 52); sc.add(school); add(new THREE.BoxGeometry(12, 4, 6), M(0xffcc80), 0, 2, 0, school); const sr = add(new THREE.ConeGeometry(8, 2.5, 4), M(0xd84315), 0, 5.2, 0, school); sr.rotation.y = Math.PI/4; sr.scale.set(1.05, 1, .55); add(new THREE.BoxGeometry(1.4, 2.6, .1), M(0x5d4037), 0, 1.3, 3.05, school);
+  W3.fair = new THREE.Group(); W3.fair.position.set(-62, 0, 62); sc.add(W3.fair); for(let i=0;i<5;i++){ const t = add(new THREE.ConeGeometry(2, 2.6, 8), M([0xff5252,0xffb300,0x7c4dff,0x00bfa5,0x40c4ff][i]), -10+i*5, 1.3, 0, W3.fair); add(new THREE.BoxGeometry(2.6, .9, 1.2), M(0xffffff), -10+i*5, .45, 1.6, W3.fair); }
+  const bal = new THREE.Group(); bal.position.set(-75, 22, 45); sc.add(bal); add(new THREE.SphereGeometry(3, 10, 8), M(0xff7043), 0, 0, 0, bal); add(new THREE.BoxGeometry(1.2, 1, 1.2), M(0x8d6e63), 0, -4.4, 0, bal); W3.anims.push(t => { bal.position.y = 22 + Math.sin(t*.6)*1.5; bal.position.x = -75 + Math.sin(t*.1)*6; });
+  // a toy solar car at the fair (episode 1)
+  W3.toy = new THREE.Group(); W3.toy.position.set(-62, .3, 68); sc.add(W3.toy); add(new THREE.BoxGeometry(1.2, .4, .7), M(0xff5252), 0, .2, 0, W3.toy); add(new THREE.BoxGeometry(.9, .06, .8), M(0x1d3f91), 0, .46, 0, W3.toy);
+  // coal district (east, south bank)
+  const coal = new THREE.Group(); coal.position.set(48, 0, 55); sc.add(coal); W3.coal = coal; const ct = [[.001,0],[7,0],[5.2,6],[4.4,11],[4.8,15],[5.2,15]].map(([r,y])=>new THREE.Vector2(r, y));
+  [[-8,0],[4,-4]].forEach(([x,z]) => { const m = add(new THREE.LatheGeometry(ct, 20), M(0xd7d2c8, {side:THREE.DoubleSide}), x, 0, z, coal); });
+  add(new THREE.BoxGeometry(10, 9, 7), M(0x8d5a3b), 15, 4.5, 4, coal); add(new THREE.BoxGeometry(10.4, 1, 7.4), M(0x5d4037), 15, 9.5, 4, coal);
+  [[20,8],[22,0]].forEach(([x,z]) => { add(new THREE.CylinderGeometry(.9, 1.3, 24, 10), M(0xeeeeee), x, 12, z, coal); [6, 14, 21].forEach(y => add(new THREE.CylinderGeometry(1.15, 1.2, 1.5, 10), M(0xe53935), x, y, z, coal)); });
+  [[-2,12],[4,14],[10,13]].forEach(([x,z]) => add(new THREE.ConeGeometry(3, 2.4, 7), M(0x263238), x, 1.2, z, coal));
+  // solar hills (far west, north bank) and the line to the village
+  const hill = add(new THREE.SphereGeometry(30, 16, 10), M(0xa7cf5a), -100, -22, -40); hill.scale.y = .9; hill.castShadow = false;
+  W3.solar = new THREE.Group(); sc.add(W3.solar); const pnl = new THREE.BoxGeometry(2.6, .12, 1.4), pm = new THREE.MeshLambertMaterial({color:0x1d3f91, emissive:0x0d1f50}), legs = M(0x90a4ae);
+  for(let r=0;r<9;r++) for(let c=0;c<14;c++){ const x = -118 + c*2.9, z = -56 + r*3.4, y = Math.sqrt(Math.max(0, 900 - (x+100)**2 - (z+40)**2))*.9 - 22 + .7; if(y < .5) continue; const p = new THREE.Mesh(pnl, pm); p.position.set(x, y+.6, z); p.rotation.x = -.45; p.castShadow = true; W3.solar.add(p); const l = new THREE.Mesh(new THREE.BoxGeometry(.12, .9, .12), legs); l.position.set(x, y+.1, z); W3.solar.add(l); }
+  const subs = add(new THREE.BoxGeometry(5, 3, 4), M(0x90a4ae), -78, 1.5, -22); L('solarObj', subs); W3.solar.add(subs);
+  // pylons with sagging lines from the substation to the village
+  W3.line = []; const P1 = [-78, -22], P2 = [-80, 22]; const pyl = []; for(let i=0;i<=4;i++){ const x = P1[0]+(P2[0]-P1[0])*i/4 + (i%2)*3, z = P1[1]+(P2[1]-P1[1])*i/4; if(nearRiver(x, z, 6)) continue; const g = new THREE.Group(); g.position.set(x, 0, z); W3.solar.add(g); add(new THREE.CylinderGeometry(.15, .5, 9, 4), M(0x78909c), 0, 4.5, 0, g); add(new THREE.BoxGeometry(.2, .2, 4), M(0x78909c), 0, 8.4, 0, g); pyl.push(new THREE.Vector3(x, 8.4, z)); }
+  for(let i=0;i<pyl.length-1;i++){ const a = pyl[i], b = pyl[i+1], m = a.clone().add(b).multiplyScalar(.5); m.y -= 1.6; const cv = new THREE.QuadraticBezierCurve3(a, m, b); W3.line.push(cv); const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(cv.getPoints(20)), new THREE.LineBasicMaterial({color:0x37474f})); W3.solar.add(ln); }
+  W3.pulses = []; for(let i=0;i<10;i++){ const p = new THREE.Mesh(new THREE.SphereGeometry(.35, 8, 6), new THREE.MeshBasicMaterial({color:0xffe14d})); W3.solar.add(p); W3.pulses.push(p); }
+  // Mira's garage (downtown edge)
+  W3.garage = new THREE.Group(); W3.garage.position.set(30, 0, -8); sc.add(W3.garage); add(new THREE.BoxGeometry(10, 5, 7), M(0x26c6da), 0, 2.5, 0, W3.garage); add(new THREE.BoxGeometry(10.6, .6, 7.6), M(0x00838f), 0, 5.3, 0, W3.garage);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.6), new THREE.MeshBasicMaterial({map:w3Tex(512, 116, (g,w,h)=>{ g.fillStyle = '#ffc21a'; g.fillRect(0,0,w,h); g.fillStyle = '#263238'; g.font = 'bold 70px sans-serif'; g.textAlign = 'center'; g.fillText("MIRA'S EV GARAGE", w/2, 82); })})); sign.position.set(0, 6.6, 3.85); W3.garage.add(sign);
+  add(new THREE.BoxGeometry(4, 3.4, .1), M(0x37474f), -2, 1.7, 3.55, W3.garage);
+  W3.chargers = new THREE.Group(); W3.garage.add(W3.chargers); for(let i=0;i<4;i++){ add(new THREE.BoxGeometry(.6, 1.8, .4), M(0xf5f5f5), 6+i*2, .9, 4, W3.chargers); add(new THREE.BoxGeometry(.3, .3, .05), new THREE.MeshBasicMaterial({color:0x69f0ae}), 6+i*2, 1.4, 4.22, W3.chargers); }
+  // harbour, ferry, offshore and onshore wind (east coast)
+  for(let i=0;i<14;i++) add(new THREE.BoxGeometry(2.4, 1.2, 1.1), M(TC[i%TC.length]), 62 + (i%4)*2.6, .6 + Math.floor(i/8)*1.2, -45 + Math.floor(i/4)*1.3);
+  add(new THREE.BoxGeometry(12, .8, 5), M(0x9e9e9e), 74, .1, -30); const crane = new THREE.Group(); crane.position.set(70, 0, -36); sc.add(crane); add(new THREE.BoxGeometry(.6, 12, .6), M(0xffb300), 0, 6, 0, crane); add(new THREE.BoxGeometry(12, .6, .6), M(0xffb300), 3, 12, 0, crane);
+  W3.ferry = new THREE.Group(); sc.add(W3.ferry); const fh = add(new THREE.BoxGeometry(9, 1.6, 3.4), M(0xffffff), 0, .4, 0, W3.ferry); add(new THREE.BoxGeometry(5, 1.4, 2.8), M(0x26c6da), 0, 1.9, 0, W3.ferry); add(new THREE.BoxGeometry(1.6, 1, 2), M(0xff7043), 1, 3, 0, W3.ferry);
+  const turbine = (x, z, s, par) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); (par||sc).add(g); add(new THREE.CylinderGeometry(.25, .5, 16, 10), M(0xf4f7fa), 0, 8, 0, g); add(new THREE.BoxGeometry(1.6, .8, .8), M(0xeceff1), .4, 16.2, 0, g);
+    const hub = new THREE.Group(); hub.position.set(-.5, 16.2, 0); g.add(hub); for(let k=0;k<3;k++){ const b = add(new THREE.BoxGeometry(.12, 7, .5), M(0xffffff), 0, 3.5, 0); const p = new THREE.Group(); p.rotation.x = k*2.094; p.add(b); hub.add(p); }
+    const ph = Math.random()*6; W3.anims.push(t => hub.rotation.x = t*1.3 + ph); return g; };
+  W3.wind = new THREE.Group(); sc.add(W3.wind); [[100,-60],[112,-40],[104,-20],[118,-10],[110,10],[124,-55],[126,-28]].forEach(([x,z]) => { const t = turbine(x, z, 1, W3.wind); add(new THREE.CylinderGeometry(1, 1.2, 1.2, 10), M(0xffca28), 0, -.2, 0, t); });
+  [[-122,-12],[-115,-4],[-108,-14]].forEach(([x,z]) => turbine(x, z, .8, W3.wind));
+  // rocket pad on the cape
+  W3.pad = new THREE.Group(); W3.pad.position.set(62, 0, -70); sc.add(W3.pad); add(new THREE.CylinderGeometry(6, 6, .6, 16), M(0xb0bec5), 0, .3, 0, W3.pad); add(new THREE.BoxGeometry(1, 18, 1), M(0xe53935), 4, 9, 0, W3.pad);
+  W3.rocket = new THREE.Group(); W3.pad.add(W3.rocket); add(new THREE.LatheGeometry([[0.01,0],[1.3,0],[1.3,10],[1.1,12.5],[.01,15]].map(([r,y])=>new THREE.Vector2(r,y)), 14), M(0xf5f5f5), 0, .6, 0, W3.rocket);
+  [0, 2.094, 4.19].forEach(a => { const f = add(new THREE.BoxGeometry(.2, 3, 2), M(0xe53935), Math.cos(a)*1.4, 2, Math.sin(a)*1.4, W3.rocket); f.rotation.y = -a; }); add(new THREE.CylinderGeometry(.6, .6, .3, 12), M(0x29b6f6), 0, 9, 1.2, W3.rocket).rotation.x = Math.PI/2;
+  W3.flame = add(new THREE.ConeGeometry(1.1, 6, 10), new THREE.MeshBasicMaterial({color:0xffb300, transparent:true, opacity:.85}), 0, -2.6, 0, W3.rocket); W3.flame.rotation.x = Math.PI;
+  // trees everywhere that is free (instanced, low poly)
+  const N = 900, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.18, .25, 1.4, 5), M(0x7a4b2a), N), crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.2, 0), M(0xffffff), N); const d = new THREE.Object3D(), col = new THREE.Color(); let n = 0;
+  for(let i=0;i<4000 && n<N;i++){ const x = -128 + Math.random()*196, z = -82 + Math.random()*164; if(blocked(x, z) || (x>-32 && x<48 && z<-6 && z>-62) || Math.hypot(x+100, z+40) < 22 || Math.hypot(x-60, z-57) < 22 || (x>-110 && x<-46 && z>14 && z<70 && Math.random()<.8) || Math.hypot(x-15, z-26) < 9 || Math.hypot(x-30, z+8) < 9) continue;
+    const s = .7 + Math.random()*.7; d.position.set(x, .7*s, z); d.scale.set(s, s, s); d.rotation.set(0,0,0); d.updateMatrix(); trunk.setMatrixAt(n, d.matrix); d.position.y = 2*s; d.rotation.y = Math.random()*3; d.scale.set(s, s*1.15, s); d.updateMatrix(); crown.setMatrixAt(n, d.matrix);
+    crown.setColorAt(n, col.set([0x43a047, 0x2e8b57, 0x66bb6a, 0x7cb342, 0x388e3c][n%5])); n++; }
+  trunk.count = crown.count = n; trunk.castShadow = crown.castShadow = true; sc.add(trunk, crown);
+  // cars: petrol (grey, smoky) or electric (bright)
+  W3.cars = []; const lanes = ROADS.filter(r=>Math.hypot(r[2]-r[0], r[3]-r[1])>30);
+  for(let i=0;i<40;i++){ const c = new THREE.Group(); sc.add(c); const body = add(new THREE.BoxGeometry(1.8, .7, 1), M(0xffffff), 0, .55, 0, c); add(new THREE.BoxGeometry(1, .5, .9), M(0x9fd3ff), -.1, 1.1, 0, c); W3.cars.push({g:c, body, lane:lanes[i%lanes.length], p:Math.random(), v:.03+Math.random()*.03, side:i%2 ? .8 : -.8}); }
+  // smoke sprites
+  const st = w3Tex(64, 64, (g)=>{ const r = g.createRadialGradient(32,32,2,32,32,30); r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0,0,64,64); });
+  W3.smoke = []; const src = [[40,15,55,1],[52,15,51,1],[68,24,63,.6],[70,24,55,.6]]; for(let i=0;i<60;i++){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:st, color:0x6d6a66, transparent:true, depthWrite:false})); const s = src[i%src.length]; sp.userData = {s, p:Math.random()}; sc.add(sp); W3.smoke.push(sp); }
+  W3.launch = []; for(let i=0;i<30;i++){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:st, color:0xeeeeee, transparent:true, depthWrite:false})); sp.visible = false; sp.userData.p = i/30; sc.add(sp); W3.launch.push(sp); }
+  W3.built = 1;
+}
+// the world changes with the story
+function w3State(s){ const night = !!s.night, smog = !!s.smog;
+  W3.sc.background = new THREE.Color(night ? 0x0b1640 : smog ? 0xa9a596 : s.dusk ? 0xffb38a : 0x8fd3ff); W3.sc.fog = new THREE.Fog(night ? 0x0b1640 : smog ? 0x9b968a : s.dusk ? 0xffc9a0 : 0xbfe6ff, smog ? 15 : 120, smog ? 150 : 420);
+  W3.hemi.intensity = night ? .25 : .75; W3.sun.intensity = night ? .08 : s.dusk ? .7 : .9; W3.sun.color.set(s.dusk ? 0xffb070 : 0xfff1d6);
+  W3.towerMats.forEach(m => { m.map = night ? W3.winNight : W3.winDay; m.emissive = new THREE.Color(night ? 0x333322 : 0x000000); m.emissiveMap = night ? W3.winNight : null; m.needsUpdate = true; });
+  (W3.tog.lights||[]).forEach(l => l.material = new THREE.MeshBasicMaterial({color: night ? 0xffe082 : 0x9fd3ff}));
+  W3.solar.visible = s.era >= 3; W3.wind.visible = s.era >= 5; W3.chargers.visible = s.era >= 4; W3.fair.visible = s.era === 1; W3.toy.visible = s.era === 1; W3.pad.visible = s.era >= 5;
+  W3.pulses.forEach(p => p.visible = !!s.flow); W3.smoke.forEach(p => p.visible = s.era === 2 || !!s.coal); W3.ev = s.era >= 4; W3.cars.forEach(c => { c.g.visible = s.era >= 2; c.body.material.color.set(W3.ev ? [0x26c6da,0x7e57c2,0x66bb6a,0xffca28,0xff7043][W3.cars.indexOf(c)%5] : [0x78909c,0x8d6e63,0x546e7a,0x9e9e9e][W3.cars.indexOf(c)%4]); });
+  W3.rocketT = s.rocket; W3.rocket.position.y = 0; W3.flame.visible = false; W3.launch.forEach(l => l.visible = false); }
+function w3Tick(t, dt){ W3.anims.forEach(f => f(t));
+  W3.cars.forEach(c => { if(!c.g.visible) return; c.p = (c.p + c.v*dt) % 1; const [a,b,x2,z2] = c.lane, dx = x2-a, dz = z2-b, l = Math.hypot(dx,dz); c.g.position.set(a+dx*c.p - dz/l*c.side, 0, b+dz*c.p + dx/l*c.side); c.g.rotation.y = -Math.atan2(dz, dx); });
+  W3.smoke.forEach(sp => { if(!sp.visible) return; const u = sp.userData; u.p = (u.p + dt*.12) % 1; const [x,y,z,k] = u.s; sp.position.set(x + u.p*10, y + u.p*22*k, z - u.p*4); const s = (2 + u.p*9)*k; sp.scale.set(s, s, 1); sp.material.opacity = .65*(1-u.p); });
+  if(W3.solar.visible && W3.line.length) W3.pulses.forEach((p,i) => { if(!p.visible) return; const q = (t*.25 + i/W3.pulses.length) % 1, seg = Math.min(W3.line.length-1, Math.floor(q*W3.line.length)); p.position.copy(W3.line[seg].getPoint(q*W3.line.length - seg)); });
+  const fq = (t*.012) % 1; W3.ferry.position.set(82 + Math.sin(fq*Math.PI*2)*18, 0, -28 + fq*50); W3.ferry.rotation.y = Math.cos(fq*Math.PI*2) > 0 ? -1.2 : -1.9;
+  W3.toy.position.x = -62 + Math.sin(t*.8)*4;
+  if(W3.rocketT !== undefined && W3.pad.visible){ const l = Math.max(0, t - W3.rocketT); W3.rocket.position.y = l*l*1.1; W3.flame.visible = l > 0; W3.flame.scale.set(1, 1 + Math.sin(t*30)*.15, 1);
+    W3.launch.forEach(sp => { sp.visible = l > 0; const u = sp.userData; u.p = (u.p + dt*.4) % 1; sp.position.set(62 + Math.cos(u.p*40)*u.p*12, 1 + u.p*3, -70 + Math.sin(u.p*40)*u.p*12); const s = 3 + u.p*9; sp.scale.set(s, s, 1); sp.material.opacity = .8*(1-u.p); }); }
+}
+// shots: [state, camFrom [x,y,z], lookFrom [x,y,z], camTo, lookTo, caption, sound, faces]
+const W3_EPS = {
+ 1:[[{era:1},[-20,60,110],[-60,0,40],[-48,18,90],[-62,2,55],'Pune, India. In a little town by the river, a shy boy named Ari loved the Sun.','whoosh',['ari']],
+    [{era:1},[-50,6,80],[-62,2,64],[-70,5,78],[-62,1,66],'At the school science fair he showed a tiny solar panel. "It turns sunlight into electricity!" But his toy car would not move.','pop',['ari']],
+    [{era:1},[-74,4,76],[-58,2,62],[-56,4,80],[-60,1,64],'Mira, the girl at the next stall, had a motor... but no power source.','ratchet',['mira']],
+    [{era:1},[-60,3,74],[-62,.5,68],[-30,40,110],[-62,0,50],'Panel + motor = a car that drives on sunshine! That day they became best friends.','clap',['ari','mira']]],
+ 2:[[{era:2,smog:1},[-60,50,60],[0,10,-30],[-25,30,10],[5,12,-35],'Years later the town had grown into a big city... and it was choking.','whoosh',[]],
+    [{era:2,smog:1},[20,8,85],[48,10,55],[75,30,75],[48,12,55],'Coal plants burned day and night. One coal plant like this puts out millions of tonnes of CO₂ every year.','drill',[]],
+    [{era:2,smog:1},[0,3,-2],[20,2,-30],[-8,3,-18],[20,4,-40],'Every litre of petrol burnt adds about 2.3 kg of CO₂ to the air.','boom2',[]],
+    [{era:2,smog:1,dusk:1},[-40,25,25],[0,8,-20],[-70,60,60],[0,5,-10],'"We can fix this," said Ari. "Clean power and electric motion. Together," said Mira.','rise',['ari','mira']]],
+ 3:[[{era:3},[-60,40,-90],[-100,2,-40],[-80,14,-64],[-100,8,-42],'Ari found the sunniest hills in the state and built his first solar farm.','pop',['ari']],
+    [{era:3,flow:1},[-95,15,-20],[-80,6,-10],[-60,12,35],[-80,6,20],'A transformer steps the voltage up, and power lines carry the energy down to the village.','zapHum',[]],
+    [{era:3,flow:1,night:1},[-40,30,75],[-80,0,35],[-70,8,55],[-82,2,30],'That night, for the first time, every house in the village had light.','sparkle',['ari']]],
+ 4:[[{era:4},[60,40,30],[30,2,-8],[40,8,8],[30,4,-8],'In the middle of the city, Mira opened a tiny garage.','ratchet',['mira']],
+    [{era:4},[36,3,10],[30,2,-2],[25,3,4],[10,2,-22],'Battery, motor, inverter... every cable has a reason. Her electric scooters zipped onto the streets.','drill',['mira']],
+    [{era:4},[-10,10,10],[20,6,-30],[-40,70,60],[10,0,-20],'Then rickshaws, then buses. The whole city went electric, and the air turned blue again.','whoosh',[]]],
+ 5:[[{era:5},[60,25,40],[110,10,-30],[90,10,10],[112,14,-30],'Out at sea, Ari\'s offshore wind farm spins day and night.','whoosh',['ari']],
+    [{era:5},[95,6,0],[82,1,-10],[70,15,-60],[84,1,-20],'Electric ferries leave the harbour. Buses charge when the wind blows. The city breathes.','sparkle',['mira']],
+    [{era:5,rocket:2},[94,6,-94],[62,6,-70],[100,12,-102],[62,22,-70],'And one day they will power a rocket to explore the planets, and learn how precious Earth really is.','rise',[]],
+    [{era:5,dusk:1},[0,30,60],[0,5,0],[-40,120,160],[-10,0,0],'Now it is your turn, Future Green Leader!','sparkle',['ari','mira']]]
 };
+const W3_INTRO = [[{era:2,smog:1},[90,40,90],[48,12,55],[60,18,75],[45,14,52],'2026. Most of our power still comes from burning coal, oil and gas.','whoosh',[]],
+  [{era:3},[-70,6,-70],[-100,8,-40],[-60,40,-100],[-100,0,-40],'But the Sun sends Earth more energy in one hour than all of humanity uses in a year.','rise',[]],
+  [{era:5,flow:1},[-90,12,-10],[-80,6,10],[-50,25,50],[-80,4,25],"I'm Ari. I build clean power: solar farms, wind turbines, batteries and smart grids.",'pop',['ari']],
+  [{era:5},[42,6,12],[30,3,-8],[10,30,30],[20,5,-25],"I'm Mira. I make things move on electricity: scooters, buses, ferries, even planes!",'ratchet',['mira']],
+  [{era:5},[120,30,40],[105,10,-30],[0,90,140],[0,0,0],'Clean power + electric motion... together we can power up the planet!','clap',['ari','mira']],
+  [{era:5,rocket:1.5},[94,6,-94],[62,6,-70],[100,12,-102],[62,22,-70],'80 missions in real places. You design it, wire it, test it, and fix it.','sparkle',[]]];
 function pxPlay(scenes, title, onEnd){
+  if(!ev3Ok()) return onEnd && onEnd(true);
+  if(!W3.built) w3Build();
   const el = document.createElement('div'); el.className = 'stv px'; document.body.appendChild(el);
-  el.innerHTML = `<canvas width="480" height="270"></canvas><div class="st-bars"></div><div class="px-faces"></div><p class="st-cap"></p><div class="st-t"></div><button class="fi-skip">Skip ⏭</button><button class="st-nx">Next ▶</button>`;
-  const cv = el.querySelector('canvas'); let k = -1, t0 = 0, raf = 0, tm = 0, dur = 7;
+  if(!W3.r){ W3.r = new THREE.WebGLRenderer({antialias:true}); W3.r.shadowMap.enabled = true; W3.cam = new THREE.PerspectiveCamera(42, 1, .5, 900); }
+  const R = W3.r; R.setPixelRatio(Math.min(2, window.devicePixelRatio||1)); R.setSize(innerWidth, innerHeight); W3.cam.aspect = innerWidth/innerHeight; W3.cam.updateProjectionMatrix();
+  el.innerHTML = `<div class="st-bars"></div><div class="px-faces"></div><p class="st-cap"></p><div class="st-t"></div><button class="fi-skip">Skip ⏭</button><button class="st-nx">Next ▶</button>`; el.prepend(R.domElement); R.domElement.className = 'w3c';
+  let k = -1, t0 = 0, raf = 0, tm = 0, dur = 7, last = 0;
   const stop = () => { cancelAnimationFrame(raf); clearTimeout(tm); el.remove(); };
-  const next = () => { clearTimeout(tm); k++; if(k >= scenes.length){ stop(); onEnd && onEnd(); return; } const s = scenes[k]; dur = Math.max(6.5, s[3].length*.065); t0 = performance.now();
-    el.querySelector('.st-cap').textContent = s[3]; el.querySelector('.st-cap').style.animation = 'none'; void el.offsetWidth; el.querySelector('.st-cap').style.animation = ''; el.querySelector('.st-t').textContent = `${title} · ${k+1}/${scenes.length}`;
-    el.querySelector('.px-faces').innerHTML = (s[5]||[]).map(w=>`<img class="px-face ${w}" src="${w==='ari'?wsWorlds.grid.image:wsWorlds.ev.image}" alt="${w}"><b class="px-name ${w}">${w.toUpperCase()}</b>`).join('');
-    el.classList.remove('cut'); void el.offsetWidth; el.classList.add('cut'); sfxPlus(s[4]); tm = setTimeout(next, dur*1000); };
-  const loop = now => { const s = scenes[Math.max(0,k)], p = Math.min(1,(now-t0)/1000/dur), e = p<.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2, a = s[1], b = s[2];
-    PXW.view(cv, s[0], [a[0]+(b[0]-a[0])*e, a[1]+(b[1]-a[1])*e, a[2]+(b[2]-a[2])*e], (now-t0)/1000 + (s[0].rocket!==undefined ? 0 : 10)); raf = requestAnimationFrame(loop); };
+  const next = () => { clearTimeout(tm); k++; if(k >= scenes.length){ stop(); onEnd && onEnd(); return; } const s = scenes[k]; dur = Math.max(7, s[5].length*.07); t0 = performance.now(); w3State(s[0]);
+    const cap = el.querySelector('.st-cap'); cap.textContent = s[5]; cap.style.animation = 'none'; void el.offsetWidth; cap.style.animation = ''; el.querySelector('.st-t').textContent = `${title} · ${k+1}/${scenes.length}`;
+    el.querySelector('.px-faces').innerHTML = (s[7]||[]).map(w=>`<img class="px-face ${w}" src="${w==='ari'?wsWorlds.grid.image:wsWorlds.ev.image}" alt="${w}"><b class="px-name ${w}">${w.toUpperCase()}</b>`).join('');
+    el.classList.remove('cut'); void el.offsetWidth; el.classList.add('cut'); sfxPlus(s[6]); tm = setTimeout(next, dur*1000); };
+  const V = (a,b,e) => new THREE.Vector3(a[0]+(b[0]-a[0])*e, a[1]+(b[1]-a[1])*e, a[2]+(b[2]-a[2])*e);
+  const loop = now => { const s = scenes[Math.max(0,k)], tt = Math.max(0,(now-t0)/1000), p = Math.min(1, tt/dur), e = p<.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2, dt = last ? Math.min(.05,(now-last)/1000) : .016; last = now;
+    W3.cam.position.copy(V(s[1], s[3], e)); W3.cam.lookAt(V(s[2], s[4], e)); w3Tick(tt, dt); R.render(W3.sc, W3.cam); raf = requestAnimationFrame(loop); };
   el.querySelector('.fi-skip').onclick = () => { stop(); onEnd && onEnd(true); }; el.querySelector('.st-nx').onclick = next;
   try{ actx(); }catch(e){} next(); raf = requestAnimationFrame(loop);
 }
-// episodes 1-5 now play in the pixel world
-const _fglEp = fglEpisode; fglEpisode = n => { if(!PX_EPS[n]) return _fglEp(n); const E = ST_EPS[n];
-  pxPlay(PX_EPS[n], E.t, skipped => { prog.story = prog.story||{}; prog.story[n] = 1; save(); if(skipped) return;
-    modal(`<h2>${evEsc(E.t)}</h2><p>The end of this episode.</p>${PX_EPS[n+1]?`<button class="big" id="stNext">Next episode ▶</button>`:''}<button class="big alt" data-ev="close">Close</button>`); sfxPlus('done'); if($('#stNext')) $('#stNext').onclick = ()=>{ closeModal(); fglEpisode(n+1); }; }); };
-// the first-run intro: a pixel-world trailer, then the title card
-const PX_INTRO = [[{dirty:1},[.5,.5,.9],[.6,.58,2.2],'2026. Most of our power still comes from burning coal, oil and gas.','whoosh',[]],
-  [{solar:1},[.6,.25,2.4],[.45,.35,1.6],'But the Sun sends Earth more energy in one hour than all of humanity uses in a year.','rise',[]],
-  [{solar:1,lines:1},[.4,.33,3],[.32,.55,2.4],"I'm Ari. I build clean power: solar farms, wind turbines, batteries and smart grids.",'pop',['ari']],
-  [{solar:1,evs:1},[.56,.5,2.6],[.44,.56,3],"I'm Mira. I make things move on electricity: scooters, buses, ferries, even planes!",'ratchet',['mira']],
-  [{wind:1,solar:1,evs:1},[.5,.5,3],[.5,.5,1.1],'Clean power + electric motion... together we can power up the planet!','clap',['ari','mira']],
-  [{wind:1,solar:1,evs:1,rocket:2},[.6,.3,2.2],[.5,.45,.95],'80 missions in real places. You design it, wire it, test it, and fix it.','sparkle',[]]];
-const _fglIntro = fglIntro; fglIntro = done => { if(location.protocol==='https:' && !fglIntro.tried){ fglIntro.tried = 1; return fetch('intro.mp4',{method:'HEAD'}).then(r=>r.ok ? fglIntroVideo(done) : fglIntro(done)).catch(()=>fglIntro(done)); }
-  pxPlay(PX_INTRO, 'PowerUp Planet', () => { prog.introSeen = 1; save(); const el = document.createElement('div'); el.className = 'fi'; el.dataset.s = 'title'; el.innerHTML = `<div class="fi-sky"></div><div class="fi-title"><h1>PowerUp Planet</h1><h2>Future Green Leaders</h2><button class="big" id="fiGo">Let's go! ▶</button></div>`; document.body.appendChild(el); sfxPlus('sparkle'); confetti && confetti(60); $('#fiGo').onclick = () => { el.remove(); done && done(); }; }); };
+const _fglEp = fglEpisode; fglEpisode = n => { if(!W3_EPS[n] || !ev3Ok()) return _fglEp(n); const E = ST_EPS[n];
+  pxPlay(W3_EPS[n], E.t, skipped => { prog.story = prog.story||{}; prog.story[n] = 1; save(); if(skipped) return;
+    modal(`<h2>${evEsc(E.t)}</h2><p>The end of this episode.</p>${W3_EPS[n+1]?`<button class="big" id="stNext">Next episode ▶</button>`:''}<button class="big alt" data-ev="close">Close</button>`); sfxPlus('done'); if($('#stNext')) $('#stNext').onclick = ()=>{ closeModal(); fglEpisode(n+1); }; }); };
+const _fglIntro = fglIntro; fglIntro = done => { if(!ev3Ok()) return _fglIntro(done); if(location.protocol==='https:' && !fglIntro.tried){ fglIntro.tried = 1; return fetch('intro.mp4',{method:'HEAD'}).then(r=>r.ok ? fglIntroVideo(done) : fglIntro(done)).catch(()=>fglIntro(done)); }
+  pxPlay(W3_INTRO, 'PowerUp Planet', () => { prog.introSeen = 1; save(); const el = document.createElement('div'); el.className = 'fi'; el.dataset.s = 'title'; el.innerHTML = `<div class="fi-sky"></div><div class="fi-title"><h1>PowerUp Planet</h1><h2>Future Green Leaders</h2><button class="big" id="fiGo">Let's go! ▶</button></div>`; document.body.appendChild(el); sfxPlus('sparkle'); confetti && confetti(60); $('#fiGo').onclick = () => { el.remove(); done && done(); }; }); };
 /* ---------- "Call Mira / Call Ari": a help button on every mission, with personal offers and full hand-guided walkthroughs ---------- */
 const fglName = () => ((prog.player && prog.player.name) || 'friend').trim().split(/\s+/)[0];
 function callWho(){ if(screen==='game') return 'w1'; const top = document.querySelector('.evb-top'); return top && top.offsetParent ? 'w2' : ''; }
@@ -12865,6 +12915,102 @@ function w1Walk(){
 helpOffer = tries => { if(tries===1 || tries===3 || tries===5) setTimeout(()=>callMenu(1), 900); };
 const _say = say; say = (t, ...a) => { const r = _say(t, ...a); if(screen==='game' && /^(Night gap|Not enough budget|Blackout)/.test(t||'')){ S.helpTries = (S.helpTries||0)+1; if([1,3,5].includes(S.helpTries)) setTimeout(()=>{ if(!$('#modal').classList.contains('show')) callMenu(1); }, 1500); } return r; };
 const _blow = blowUp; blowUp = n => { _blow(n); S.helpTries = (S.helpTries||0)+1; if([1,3,5].includes(S.helpTries)) setTimeout(()=>callMenu(1), 2200); };
+/* ---------- Curved, detailed vehicle models and outdoor scenes (airfield, harbour) ---------- */
+// lathe around the x axis: prof = [[x, r], ...] from tail to nose
+function evLatheM(G, prof, mat, y, z){ const pts = prof.map(([x,r])=>new THREE.Vector2(Math.max(.001,r), x)); const geo = new THREE.LatheGeometry(pts, 28); const m = new THREE.Mesh(geo, mat); m.rotation.z = -Math.PI/2; m.position.set(0, y||0, z||0); m.castShadow = !mat.transparent; G.add(m); return m; }
+// flat planform in x (forward) / z (side), with thickness t, top at height y
+function evWing(G, pts, t, y, mat, x0){ const s = new THREE.Shape(); pts.forEach(([x,z],i)=> i ? s.lineTo(x,z) : s.moveTo(x,z)); s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, {depth:t*.5, bevelEnabled:true, bevelThickness:t*.25, bevelSize:Math.min(.06,t*.6), bevelSegments:4, curveSegments:6}); const m = new THREE.Mesh(geo, mat); m.rotation.x = Math.PI/2; m.position.set(x0||0, y, 0); m.castShadow = true; G.add(m); return m; }
+function evArch(G, W, r, side){ const t = new THREE.Mesh(new THREE.TorusGeometry(r*1.12, r*.13, 8, 22, Math.PI), evMat(0x1d2228,{roughness:.8})); t.position.set(W.position.x, W.position.y, W.position.z + side); t.castShadow = true; G.add(t); return t; }
+const evPaintM = c => evMat(c, {roughness:.28, metalness:.35});
+const evShellM = (c, op) => evMat(c, {transparent:true, opacity:op, depthWrite:false, roughness:.22, metalness:.3});
+const EV_BODY_OLD = Object.assign({}, EV_BODY);
+// road vehicles: add wheel arches, mirrors, bumpers and a roof light bar where it fits
+['hatch','suv','van','bus','garb','truck','rick'].forEach(k => { const f = EV_BODY_OLD[k]; EV_BODY[k] = (G, c) => { const o = f(G, c);
+  o.wheels.forEach(W => { const r = W.children[0] && W.children[0].geometry.parameters ? W.children[0].geometry.parameters.radiusTop : .3; if(Math.abs(W.position.z) > .3) evArch(G, W, r, Math.sign(W.position.z)*.02); });
+  const L = o.L, hw = ({hatch:.86,suv:.95,van:1.0,bus:1.28,garb:1.22,truck:1.25,rick:.6})[k], fx = ({hatch:1.95,suv:2.3,van:2.62,bus:6.05,garb:3.8,truck:3.6,rick:1.15})[k];
+  [hw+.06, -hw-.06].forEach(z => { evBox(G, .05, .14, .12, 0x222a33, fx-.5*(k==='bus'?0:1)-.4, ({hatch:1.0,suv:1.25,van:1.45,bus:2.3,garb:2.1,truck:2.2,rick:1.4})[k], z); });
+  if(k!=='rick'){ evBox(G, .16, .16, hw*2.04, 0x2b3440, fx+.04, .42, 0, {roughness:.6}); evBox(G, .16, .16, hw*2.04, 0x2b3440, -fx+.02*(k==='bus'?0:1)-(k==='truck'?0:0), .45, 0, {roughness:.6}); }
+  if(k==='bus'){ for(let x=-5.2;x<5.2;x+=1.3) [1.3,-1.3].forEach(z=>evBox(G,.08,1.15,.04,0x1f2a33,x,2.32,z)); evHull(G,[[-2.4,3.25],[2.4,3.25],[2.2,3.55],[-2.2,3.55]],1.6,0xe9edf2,.12); }
+  if(k==='hatch' || k==='suv'){ evBox(G, .04, .05, hw*1.4, 0x111, fx+.02, .7, 0, {emissive:0x0d47a1, emissiveIntensity:.3}); }
+  return o; }; });
+EV_BODY.scooter = (G, c) => { const o = EV_BODY_OLD.scooter(G, c); const p = evPaintM(c);
+  // curved front fender, floorboard, mirrors, chrome trim
+  const fen = new THREE.Mesh(new THREE.TorusGeometry(.27, .05, 8, 20, Math.PI*.8), p); fen.position.set(.66, .23, 0); fen.rotation.z = Math.PI*.1; G.add(fen);
+  [-.26,.26].forEach(z=>{ evRod(G,[.52,1.08,z*.8],[.48,1.25,z],.01,0x333); const mi = evSph(G,.05,0xcfd8e0,.48,1.27,z,{metalness:.8,roughness:.15}); mi.scale.set(.5,1,1.3); });
+  evHull(G,[[-.15,.43],[.32,.43],[.34,.47],[-.13,.47]],.4,0x2b2b2b,.02); return o; };
+EV_BODY.plane = (G, c) => { const wh = evPaintM(0xf7f9fc), acc = evPaintM(c===0xffffff ? 0x1f86c2 : c), sh = evShellM(0xf7f9fc, .42);
+  // smooth fuselage (see-through so the parts inside stay visible), stripe, canopy, spinner
+  evLatheM(G, [[-3.3,.02],[-3.1,.12],[-2.4,.26],[-1.2,.45],[0,.58],[1.2,.62],[2.2,.56],[2.8,.42],[3.05,.3],[3.12,.05]], sh, 1.2);
+  const st = evLatheM(G, [[-3.0,.13],[-2.4,.265],[-1.2,.455],[0,.585],[1.2,.625],[2.2,.565],[2.8,.425]], evShellM(c===0xffffff?0x1f86c2:c,.35), 1.2); st.scale.set(1, 1.005, .25); st.position.y = 1.05;
+  const can = evSph(G, .55, 0x9fd3ff, .8, 1.62, 0, evShellM(0x8fc9f0, .55)); can.scale.set(1.9, .72, .82);
+  const sp = new THREE.Mesh(new THREE.ConeGeometry(.2, .45, 20), acc); sp.rotation.z = -Math.PI/2; sp.position.set(3.3, 1.2, 0); G.add(sp);
+  // tapered high wing with dihedral, coloured tips, struts
+  [1,-1].forEach(sd => { const w = evWing(G, [[1.15,0],[0.85,4.4*sd],[0.3,4.6*sd],[-.25,4.4*sd],[-.35,0]].map(([x,z])=>[x,z]), .14, 1.86, wh); w.rotation.y = 0; w.rotation.x = Math.PI/2 - sd*.05;
+    evWing(G, [[.85,4.35*sd],[.3,4.62*sd],[-.25,4.35*sd],[-.2,4.6*sd],[.5,4.75*sd]], .12, 1.86+.24, acc).rotation.x = Math.PI/2 - sd*.05;
+    evRod(G, [.35,.9,.45*sd], [.45,1.78,2.4*sd], .03, 0xb0bec5); evLamps(G, .5, 1.98, [4.6*sd], sd>0 ? 0x2ecc71 : 0xff4d4d, .06); });
+  // tail: swept fin with rudder colour, tailplane
+  evHull(G, [[-3.25,1.3],[-2.2,1.35],[-2.85,2.55],[-3.35,2.6]], .08, c, .12, acc);
+  evWing(G, [[-2.45,0],[-2.85,1.5],[-3.25,1.55],[-3.25,-1.55],[-2.85,-1.5]], .08, 1.38, wh);
+  // landing gear with fairings
+  const w = [evWheel(G,.17,.1,2.3,0,.17), evWheel(G,.21,.12,.15,1.05,.21), evWheel(G,.21,.12,.15,-1.05,.21)];
+  evRod(G,[2.3,.17,0],[2.2,.85,0],.03,0x90a4ae); [1,-1].forEach(sd=>{ evRod(G,[.15,.21,1.05*sd],[.25,.8,.35*sd],.035,0x90a4ae); const f = evSph(G,.26,c,.15,.3,1.05*sd,acc); f.scale.set(1.5,.75,.6); });
+  const props = [evProp(G,.95,3,0x263238)]; props[0].position.set(3.22,1.2,0);
+  return {wheels:w, props, L:6.8, sz:1, slots:{pack:[1.9,1.15,0],pack2:[-.6,1.1,0],pdu:[1.4,.95,0],inv:[2.35,1.2,0],mot:[2.75,1.2,0],obc:[-1.3,1.1,.2],inlet:[-1.4,1.25,.45],dcdc:[1.2,1.3,.3],lvb:[1.1,1.25,-.3],vcu:[1.0,1.45,0],th:[2.4,.8,0]}, mots:[[2.75,1.2,0]], motAxis:'x', packBox:[.7,.45,.55]}; };
+EV_BODY.vtol = (G, c) => { const wh = evPaintM(0xf7f9fc), acc = evPaintM(c), sh = evShellM(0xf7f9fc,.42);
+  evLatheM(G, [[-2.6,.05],[-2.2,.35],[-1,.85],[.3,.95],[1.4,.82],[2.1,.5],[2.4,.1]], sh, 1.3);
+  const can = evSph(G,.8,0x9fd3ff,1.25,1.65,0,evShellM(0x8fc9f0,.5)); can.scale.set(1.3,.6,.95);
+  [1,-1].forEach(sd=>{ evWing(G, [[.2,0],[.0,5.4*sd],[-.6,5.5*sd],[-.9,0]], .16, 2.0, wh); evWing(G, [[.0,5.3*sd],[-.6,5.5*sd],[-.4,5.7*sd],[.1,5.6*sd]], .12, 2.12, acc); });
+  const rp = [[1.2,4.5],[-1.6,4.5],[1.2,-4.5],[-1.6,-4.5],[1.2,1.8],[1.2,-1.8]], props = [];
+  [4.5,1.8].forEach(z=>[1,-1].forEach(sd=>{ const b = evLatheM(G, [[-2.0,.03],[-1.7,.1],[1.3,.1],[1.6,.03]], wh, 1.95, z*sd); }));
+  rp.forEach(([x,z])=>{ evCyl(G,.12,.14,.3,0x37474f,x,2.2,z,'y'); const p = evProp(G,1.2,5,0x263238,'y'); p.position.set(x,2.4,z); props.push(p); });
+  evWing(G, [[-2.0,0],[-2.6,1.4],[-2.9,1.4],[-2.6,0],[-2.9,-1.4],[-2.6,-1.4]], .08, 1.9, acc);
+  const w = [evWheel(G,.15,.08,1.2,.5,.15), evWheel(G,.15,.08,1.2,-.5,.15), evWheel(G,.15,.08,-1.2,0,.15)];
+  return {wheels:w, props, L:7, sz:1.4, slots:{pack:[0,.85,0],pdu:[.8,1.2,.4],inv:[1.2,2.05,1.8],mot:[1.2,2.25,1.8],inlet:[-1.2,1.2,.75],dcdc:[.9,1.25,-.4],lvb:[-.7,1.2,-.4],vcu:[1.4,1.5,0],th:[-1.5,1.3,0]}, mots:rp.map(([x,z])=>[x,2.22,z]), motAxis:'y', packBox:[2.2,.3,1.2]}; };
+EV_BODY.race = (G, c) => { const w = [[1.7,.85],[1.7,-.85],[-1.5,.85],[-1.5,-.85]].map(([x,z])=>evWheel(G,.33,.32,x,z)), sh = evShellM(c,.45), p = evPaintM(c);
+  evHull(G, [[-2.2,.22],[2.5,.22],[2.6,.3],[1.3,.62],[.4,.72],[-.2,1.0],[-.8,.98],[-2.1,.75]], .9, c, .25, sh);
+  evWing(G, [[2.7,0],[2.5,1.0],[2.2,1.0],[2.3,0],[2.2,-1.0],[2.5,-1.0]], .05, .24, p); evWing(G, [[-1.9,0],[-1.9,.8],[-2.4,.8],[-2.4,-.8],[-1.9,-.8]], .06, 1.05, p);
+  [.8,-.8].forEach(z=>evBox(G,.5,.45,.04,c,-2.15,.82,z,p)); evRod(G,[.1,1.02,0],[-.5,1.02,0],.04,0x333); evRod(G,[.1,1.02,0],[.35,.7,0],.03,0x333);
+  return {wheels:w, L:5, sz:.9, slots:{pack:[-.5,.42,0],pdu:[.4,.42,.25],inv:[-1.2,.55,0],mot:[-1.5,.33,0],gear:[-1.5,.33,.3],inlet:[-.9,.7,.4],dcdc:[.8,.45,-.25],lvb:[1.1,.42,0],vcu:[.6,.6,0],th:[-.2,.45,.42]}, mots:[[-1.5,.33,0]], packBox:[1.1,.32,.7]}; };
+EV_BODY.ferry = (G, c) => { const sh = evShellM(0x2a5d8f,.5), wh = evPaintM(0xf4f7fb);
+  [1.35,-1.35].forEach(z=>evLatheM(G, [[-7.2,.05],[-6.6,.55],[-4,.75],[4,.75],[6.4,.6],[7.3,.05]], sh, .9, z));
+  evHull(G, [[-7,1.5],[7,1.5],[7.2,1.75],[-7.2,1.75]], 3.9, 0xe9edf2, .1);
+  evHull(G, [[-3.4,1.75],[3.6,1.75],[3.9,2.6],[3.4,3.4],[-3.2,3.4],[-3.5,2.6]], 3.1, 0xf4f7fb, .4, evShellM(0xf4f7fb,.55));
+  evHull(G, [[-3.3,2.35],[3.55,2.35],[3.7,2.85],[-3.45,2.85]], 3.16, 0, .1, evGlass());
+  evHull(G, [[-.9,3.4],[1.4,3.4],[1.2,4.3],[-.8,4.3]], 2.2, c, .25, evPaintM(0xff6b5b)); evHull(G, [[-.7,3.85],[1.25,3.85],[1.18,4.15],[-.65,4.15]], 2.24, 0, .06, evGlass());
+  [-5.5,5.5].forEach(x=>[1.9,-1.9].forEach(z=>evCyl(G,.06,.06,.6,0xffb300,x,2.05,z,'y')));
+  const props = [evProp(G,.7,4,0x8a6d1d), evProp(G,.7,4,0x8a6d1d)]; props[0].position.set(7.3,.4,0); props[1].position.set(-7.3,.4,0);
+  return {wheels:[], props, L:15, sz:3.5, water:1, slots:{pack:[0,.9,0],pdu:[2.5,1.2,1.2],inv:[4.8,1.0,0],mot:[6.4,.7,0],gear:[6.9,.6,0],inlet:[0,2.0,2.0],dcdc:[-2.5,1.2,1.2],lvb:[-2.5,1.2,-1.2],vcu:[0,3.4,0],th:[-4.5,1.2,0]}, mots:[[6.4,.7,0],[-6.4,.7,0]], motAxis:'x', packBox:[4.5,.9,2.6]}; };
+/* ---------- Outdoor scenes ---------- */
+function evSky(sc, top, mid, bot){ const t = evCanvasTex(16, 512, (g,w,h)=>{ const gr = g.createLinearGradient(0,0,0,h); gr.addColorStop(0,top); gr.addColorStop(.48,mid); gr.addColorStop(.52,bot); gr.addColorStop(1,bot); g.fillStyle = gr; g.fillRect(0,0,w,h); });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.MeshBasicMaterial({map:t, side:THREE.BackSide, fog:false})); sc.add(m);
+  for(let i=0;i<14;i++){ const cl = new THREE.Group(), a = i/14*Math.PI*2, R = 160+(i%3)*30; [[0,0,9],[8,2,7],[-8,1,6],[3,5,6]].forEach(([x,y,r])=>{ const s = new THREE.Mesh(new THREE.SphereGeometry(r,12,8), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.92})); s.position.set(x,y,0); cl.add(s); }); cl.position.set(Math.cos(a)*R, 45+(i%4)*12, Math.sin(a)*R); cl.lookAt(0,cl.position.y,0); cl.scale.y = .55; sc.add(cl); }
+  return m; }
+function evHills(sc, col, R){ for(let i=0;i<18;i++){ const a = i/18*Math.PI*2 + (i%2)*.1, h = 14+((i*37)%11)*3; const m = new THREE.Mesh(new THREE.ConeGeometry(30+((i*13)%9)*4, h, 8), evMat(col,{roughness:1, flatShading:true})); m.position.set(Math.cos(a)*R, h/2-1, Math.sin(a)*R); sc.add(m); } }
+function evTree(G, x, z, s){ evCyl(G,.12*s,.16*s,1.2*s,0x6d4c41,x,.6*s,z,'y'); [[1.3,.9],[1.9,.7],[2.4,.45]].forEach(([y,r])=>{ const c = new THREE.Mesh(new THREE.ConeGeometry(r*s,1.1*s,9), evMat(0x2e8b57,{roughness:.9, flatShading:true})); c.position.set(x,y*s,z); c.castShadow = true; G.add(c); }); }
+function evAirfield(sc, L){ evSky(sc, '#4aa8ec', '#bfe4fb', '#8fca6b'); evHills(sc, 0x6fae5a, 150);
+  const W = L*1.3, D = L*1.1, G = new THREE.Group(); sc.add(G);
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(400,400), evMat(0x86c35e,{roughness:1})); grass.rotation.x = -Math.PI/2; grass.receiveShadow = true; G.add(grass);
+  const rw = evCanvasTex(64, 1024, (g,w,h)=>{ g.fillStyle = '#4b5560'; g.fillRect(0,0,w,h); g.fillStyle = '#fff'; for(let y=0;y<h;y+=80) g.fillRect(w/2-3,y,6,40); g.fillRect(2,0,3,h); g.fillRect(w-5,0,3,h); });
+  const run = new THREE.Mesh(new THREE.PlaneGeometry(12,220), evMat(0xffffff,{map:rw, roughness:.9})); run.rotation.x = -Math.PI/2; run.rotation.z = Math.PI/2; run.position.set(0,.01,-D-9); run.receiveShadow = true; G.add(run);
+  const apron = new THREE.Mesh(new THREE.PlaneGeometry(W*2.4, D*2.4), evMat(0xb7c0c8,{roughness:.95})); apron.rotation.x = -Math.PI/2; apron.position.y = .015; apron.receiveShadow = true; G.add(apron);
+  // hangar with curved roof
+  const hg = new THREE.Group(); G.add(hg); hg.position.set(-W*1.1, 0, D*1.3); const R = L*.75;
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(R, R, L*1.6, 28, 1, true, 0, Math.PI), evMat(0xd7dde3,{side:THREE.DoubleSide, metalness:.4, roughness:.45})); roof.rotation.z = Math.PI/2; roof.rotation.y = Math.PI/2; roof.position.y = R*.35; roof.castShadow = true; hg.add(roof);
+  evBox(hg, R*2, R*.35, .1, 0xc1c9d1, 0, R*.17, -L*.8); evBox(hg, R*1.6, .3, .1, 0x1f86c2, 0, R*1.2, L*.8);
+  // control tower, windsock, trees, hangar markings
+  const tw = new THREE.Group(); G.add(tw); tw.position.set(W*1.4, 0, D*1.5); evCyl(tw,.6,.8,6,0xeceff1,0,3,0,'y'); const cab = evCyl(tw,1.4,1.1,1.2,0x9fd3ff,0,6.6,0,'y',evShellM(0x8fc9f0,.75)); evCyl(tw,1.6,1.6,.2,0x37474f,0,7.3,0,'y');
+  evRod(G,[W*1.2,0,-D*.9],[W*1.2,3.2,-D*.9],.05,0xeeeeee); const sock = new THREE.Mesh(new THREE.ConeGeometry(.35,1.6,12,1,true), evMat(0xff7043,{side:THREE.DoubleSide})); sock.rotation.z = Math.PI/2; sock.position.set(W*1.2+.8,3.1,-D*.9); G.add(sock);
+  for(let i=0;i<16;i++){ const a = i/16*Math.PI*2, r = L*3.2+(i%3)*4; evTree(G, Math.cos(a)*r, Math.sin(a)*r+6, 1.3+(i%3)*.4); }
+  const ring = new THREE.Mesh(new THREE.RingGeometry(L*.62, L*.66, 48), evMat(0xffd23f,{side:THREE.DoubleSide})); ring.rotation.x = -Math.PI/2; ring.position.y = .03; G.add(ring);
+  return {W, D, s:L/6}; }
+function evHarbour(sc, L){ evSky(sc, '#3f9ee6', '#c7e8fb', '#2f86c6'); evHills(sc, 0x5b9a55, 170);
+  const G = new THREE.Group(); sc.add(G); const sea = new THREE.Mesh(new THREE.PlaneGeometry(500,500), evMat(0x2f8fd0,{transparent:true, opacity:.85, roughness:.15, metalness:.2})); sea.rotation.x = -Math.PI/2; sea.position.y = .5; G.add(sea);
+  evBox(G, 30, 1.2, 4, 0x9e9e9e, 0, .6, -5.5); for(let x=-14;x<=14;x+=4) evCyl(G,.25,.25,1.8,0x5d4037,x,.9,-3.4,'y');
+  for(let i=0;i<6;i++){ const h = evBox(G, 3, 2+(i%3), 3, [0xffcc80,0x90caf9,0xef9a9a,0xc5e1a5][i%4], -12+i*5, 1.5+(i%3)/2, -12); }
+  const lh = new THREE.Group(); G.add(lh); lh.position.set(18,0,-9); evCyl(lh,.8,1.1,7,0xffffff,0,3.5,0,'y'); [1.5,4].forEach(y=>evCyl(lh,1.0,1.0,1,0xe53935,0,y,0,'y')); evCyl(lh,.7,.7,.9,0xfff59d,0,7.4,0,'y',{emissive:0xffeb3b, emissiveIntensity:.6});
+  return {W:L*.6, D:L*.4, s:L/6}; }
+const _evGarage = evGarage; evGarage = (sc, L) => { const b = EVB && EVB.V && EVB.V.body; if(b==='plane' || b==='vtol') return evAirfield(sc, L); return _evGarage(sc, L); };
 /* =================== BOOT (runs after every fragment is defined) =================== */
 setMuteIcon(); heroSvg(); goHome();
 openWorldHub();
