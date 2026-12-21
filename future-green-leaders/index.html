@@ -12430,6 +12430,23 @@ sfx.pick = ()=>{ tone(520,.12,'triangle',.13,0,880); SFX2.swoosh(); };
 sfx.drop = ()=>{ SFX2.clunk(); };
 const _win = sfx.win; sfx.win = ()=>{ _win(); SFX2.sparkle(); };
 const _boom = sfx.boom; sfx.boom = ()=>{ _boom(); SFX2.boom2(); };
+/* ---------- Crisp canvases: render lab/chart canvases at screen resolution (devicePixelRatio and CSS upscaling) ---------- */
+(function hdCanvas(){
+  if(typeof HTMLCanvasElement==='undefined' || !HTMLCanvasElement.prototype) return;
+  const P = HTMLCanvasElement.prototype, gc = P.getContext, dw = Object.getOwnPropertyDescriptor(P,'width'), dh = Object.getOwnPropertyDescriptor(P,'height');
+  P.getContext = function(type, opt){
+    if(type!=='2d' || this._hd || !this.isConnected || !this.hasAttribute('width')) return gc.call(this, type, opt);
+    this._hd = 1; const lw0 = dw.get.call(this), lh0 = dh.get.call(this), cw = this.clientWidth, dpr = window.devicePixelRatio||1;
+    if(!cw || Math.abs(lw0 - Math.round(cw*dpr)) <= 1) return gc.call(this, type, opt); // already sized for the screen
+    const r = Math.min(3, Math.max(1, dpr*cw/lw0)); if(r < 1.05) return gc.call(this, type, opt);
+    let lw = lw0, lh = lh0; const ctx = gc.call(this, type, opt);
+    const apply = () => { dw.set.call(this, Math.round(lw*r)); dh.set.call(this, Math.round(lh*r)); ctx.setTransform(r,0,0,r,0,0); };
+    const before = this.clientWidth; apply(); if(this.clientWidth > before + 2) this.style.width = before+'px';
+    Object.defineProperty(this, 'width', {configurable:true, get:()=>lw, set:v=>{ lw = +v; apply(); }});
+    Object.defineProperty(this, 'height', {configurable:true, get:()=>lh, set:v=>{ lh = +v; apply(); }});
+    return ctx;
+  };
+})();
 /* ---------- Mira's City: one shared city that grows with every finished mission ---------- */
 // plot: [mission id, col, row, building kind, label]
 const CITY_PLOTS = [
