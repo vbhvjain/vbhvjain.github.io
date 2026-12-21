@@ -1056,6 +1056,12 @@ body{background:radial-gradient(ellipse at 85% -5%,#fff4c2 0,transparent 40%),li
 @media(prefers-reduced-motion:reduce){.fi *{transition:none!important;animation:none!important}}
 .fgl-credit a{pointer-events:auto;color:#0a66c2;font-weight:800;text-decoration:underline}
 .fi-title .big{justify-self:center;width:auto;padding:14px 44px}.fi-title h2{color:#0f5a44;text-shadow:0 1px 8px #fff}
+.cx{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center}.cx svg{width:100%}.cx-t{font:700 11px Nunito,sans-serif;fill:#3d5468}
+.cx-pies{display:grid;gap:6px;text-align:center}.cx-pies small{display:block;font-weight:800}.cx-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;font-weight:700;margin:6px 0}.cx-legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:4px}
+.cx-sl{display:block;font-weight:800;margin-top:8px}.cx-sl input{width:100%}@media(max-width:600px){.cx{grid-template-columns:1fr}.cx-pies{grid-template-columns:1fr 1fr}}
+.sdg{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.sdg span{background:var(--c);color:#fff;border-radius:8px;padding:3px 8px 3px 4px;font-size:11px;font-weight:800;display:inline-flex;gap:5px;align-items:center}.sdg b{background:#fff3;border-radius:5px;padding:0 5px}
+#bmCtl .exb,.cx~.exb,.modal .exb.cxp{display:flex;flex-wrap:wrap;gap:6px}#bmCtl .exb .ev-btn{flex:1 1 auto}
+.lvl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lvl button{border:2px solid #d5e2ea;background:#fff;border-radius:12px;padding:6px 10px;text-align:left;cursor:pointer;font:inherit}.lvl button.on{border-color:#2fb36b;background:#eafaf1}.lvl small{display:block;font-size:11px;color:#5b6f80}
 </style>
 </head>
 <body>
@@ -7796,6 +7802,7 @@ function renderExtras(){
   $('#extras').innerHTML = `
     <div class="xcard tyc"><div class="where">Endless mode</div><h3>Grid Tycoon</h3><p>Run a growing city for 12 months. Earn from spot prices, survive storms and heatwaves.</p><button class="big" id="xTy">Play Tycoon</button><button class="big alt" id="xDaily">Daily challenge: ${dm[0]}${prog.daily&&prog.daily[today]?' · best '+prog.daily[today]:''}</button></div>
     <div class="xcard"><div class="where">Mini videos</div><h3>🎬 How it works</h3><p>Short animations: what really happens inside.</p><div class="exb">${Object.entries(EXPL).filter(([,e])=>!e.ev).map(([k,e])=>`<button class="big alt" data-ex="${k}">${e.t}</button>`).join('')}</div></div>
+    <div class="xcard"><div class="where">UN Global Goals</div><h3>🌍 What your work supports</h3><p>Every mission maps to the UN Sustainable Development Goals.</p>${fglSdgHTML([4,7,9,11,13])}<button class="ev-btn" data-ev="sources">📚 Formulas, prices and sources</button></div>
     <div class="xcard"><div class="where">Hands-on labs</div><h3>🧪 Play with the physics</h3><p>Sliders, meters and instant feedback.</p><div class="exb">${Object.entries(LABS).filter(([,l])=>!l.ev).map(([k,l])=>`<button class="big alt" data-lab="${k}">${l.title}</button>`).join('')}</div></div>
     <div class="xcard"><div class="where">Speedrun</div><h3>Fix the Blackout</h3><p>Restore a dark valley against the clock. Best: ${prog.steps.m22 ? '★'.repeat(prog.steps.m22) : 'not yet'}.</p><button class="big" id="xSpeed">⏱ Start speedrun</button><button class="big alt" id="xVenus">Venus surface experiment</button><button class="big alt" id="xSand">🧪 Sandbox: build anything</button></div>
     <div class="xcard"><div class="where">Puzzles</div><h3>Fault Finder</h3><p>${Object.keys(prog.faults||{}).length}/${FAULTS.length} cases solved. Diagnose shading, PID, clipping, harmonics.</p><button class="big" id="xFault">Investigate</button></div>
@@ -9753,7 +9760,7 @@ function evEval(m, D){
     const use = pf.whkm*grid/1000*1.08/.9, bev = mfgT*1e6/life + use;
     const [lp, fuel, iceN, iceMfg] = V.ice, ice = iceMfg*1e6/life + lp*EV_FUEL[fuel][1]*10;
     const yrKm = m.yrKm || (m.dayKm ? m.dayKm*(m.days||300) : 15000);
-    pf.co2 = bev; R.co2 = {bev, ice, iceN, grid, gridN:(EV_GRID[m.grid]||EV_GRID.WO)[1], mfgT, use, save:(ice-bev)*yrKm/1e6, yrKm, fuel, lp, breakeven: ice>use ? (mfgT-iceMfg)*1e6/((lp*EV_FUEL[fuel][1]*10)-use) : Infinity};
+    pf.co2 = bev; R.co2 = {bev, ice, iceN, grid, gridN:(EV_GRID[m.grid]||EV_GRID.WO)[1], mfgT, use, save:(ice-bev)*yrKm/1e6, yrKm, fuel, lp, bat:P.kwh*np*P.c.co2/1000, vmfg:V.mfg, iceMfg, iceFuel:lp*EV_FUEL[fuel][1]*10, life, k:use/grid, breakeven: ice>use ? (mfgT-iceMfg)*1e6/((lp*EV_FUEL[fuel][1]*10)-use) : Infinity};
   }
   pf.legal = 1;
   if(V.cls==='bike' && mot.ct>.25) pf.legal = 0;
@@ -10288,7 +10295,7 @@ function evBayTick(dt){
 function evBrief(m){
   modal(`<div class="where">${evEsc(evMissionTag(m))} · ${evEsc(m.place)}</div><h2 style="margin-top:6px">${evEsc(m.title)}</h2><div class="ev-brief"><img src="${wsWorlds.ev.image}" alt="Mira"><p>${m.story}</p></div>
     <h3>Targets</h3><ul class="ev-tlist">${m.goals.map(g=>`<li>${evGoalText(m,g)} <b>${g[1]==='min'?'≥':g[1]==='max'?'≤':''} ${evFmt(g[0],g[2])}</b></li>`).join('')}</ul>
-    ${m.learn ? `<h3>You'll learn</h3><ul>${m.learn.map(x=>`<li>${x}</li>`).join('')}</ul>` : ''}${m.tip ? `<p class="exp">💡 ${m.tip}</p>` : ''}<button class="big" data-ev="close">Let's build!</button>`);
+    ${m.learn ? `<h3>You'll learn</h3><ul>${m.learn.map(x=>`<li>${x}</li>`).join('')}</ul>` : ''}${m.tip ? `<p class="exp">💡 ${m.tip}</p>` : ''}${fglSdgHTML(fglSdgs(m))}<button class="big" data-ev="close">Let's build!</button>`);
 }
 EVA.brief = () => evBrief(EVB.m);
 EVA.learn = () => evLearnMenu(EVB ? EVB.m : null);
@@ -10370,7 +10377,7 @@ function evAfterDrive(){
   const showCharge = pf.dc!==undefined && m.station;
   const c = R.co2;
   const rows = m.goals.map(g=>{ const ok = evGoalOk(m,g,pf); return `<tr class="${ok?'ok':'no'}"><td>${ok?'✓':'✗'} ${evGoalText(m,g)}</td><td>${evFmt(g[0],pf[g[0]])}</td><td>${g[1]==='min'?'≥':'≤'} ${evFmt(g[0],g[2])}</td></tr>`; }).join('') + (m.stars||[]).map(s=>{ const ok = evGoalOk(m,s,pf); return `<tr class="bonus ${ok?'ok':''}"><td>⭐ ${evGoalText(m,s)}</td><td>${evFmt(s[0],pf[s[0]])}</td><td>${s[1]==='min'?'≥':'≤'} ${evFmt(s[0],s[2])}</td></tr>`; }).join('');
-  const co2 = c ? `<div class="ev-co2"><h3>🌍 Life-cycle CO₂ on the ${evEsc(c.gridN)} grid (${c.grid} g/kWh)</h3><div class="ev-co2bars"><div><span>Your EV</span><i style="width:${Math.min(100,c.bev/Math.max(c.bev,c.ice)*100)}%"></i><b>${Math.round(c.bev)} g/km</b></div><div><span>${evEsc(c.iceN)}</span><i class="ice" style="width:${Math.min(100,c.ice/Math.max(c.bev,c.ice)*100)}%"></i><b>${Math.round(c.ice)} g/km</b></div></div><p class="small">${c.save>0?`Saves <b>${c.save>=10?Math.round(c.save):c.save.toFixed(1)} t CO₂e per year</b> at ${Math.round(c.yrKm).toLocaleString('en-US')} km/yr (≈ ${c.save>=4.6?Math.round(c.save/4.6)+' average petrol cars\' yearly emissions':Math.max(1,Math.round(c.save/4.6*100))+'% of one average petrol car\'s yearly emissions'}). `:'On this grid it does not beat the fossil vehicle yet. '}Battery manufacturing: ${c.mfgT.toFixed(1)} t CO₂e in total. ${isFinite(c.breakeven)&&c.breakeven>0?`Carbon break-even after about ${Math.round(c.breakeven).toLocaleString('en-US')} km.`:''}</p></div>` : '';
+  const co2 = c ? `<div class="ev-co2"><h3>🌍 Life-cycle CO₂ on the ${evEsc(c.gridN)} grid (${c.grid} g/kWh)</h3><div class="ev-co2bars"><div><span>Your EV</span><i style="width:${Math.min(100,c.bev/Math.max(c.bev,c.ice)*100)}%"></i><b>${Math.round(c.bev)} g/km</b></div><div><span>${evEsc(c.iceN)}</span><i class="ice" style="width:${Math.min(100,c.ice/Math.max(c.bev,c.ice)*100)}%"></i><b>${Math.round(c.ice)} g/km</b></div></div><p class="small">${c.save>0?`Saves <b>${c.save>=10?Math.round(c.save):c.save.toFixed(1)} t CO₂e per year</b> at ${Math.round(c.yrKm).toLocaleString('en-US')} km/yr (≈ ${c.save>=4.6?Math.round(c.save/4.6)+' average petrol cars\' yearly emissions':Math.max(1,Math.round(c.save/4.6*100))+'% of one average petrol car\'s yearly emissions'}). `:'On this grid it does not beat the fossil vehicle yet. '}Battery manufacturing: ${c.mfgT.toFixed(1)} t CO₂e in total. <button class="ev-btn" data-ev="co2x">📊 Explore the CO₂ chart</button>${fglLvl()==='expert'?' <button class="ev-btn" data-ev="calc">🧮 Expert calculation</button>':''} ${isFinite(c.breakeven)&&c.breakeven>0?`Carbon break-even after about ${Math.round(c.breakeven).toLocaleString('en-US')} km.`:''}</p></div>` : '';
   const why = run.endFrac<1 ? `<p class="exp">🛑 ${run.endMsg}</p>` : '';
   const warn = R.warn.length ? `<details><summary>Engineer's notes (${R.warn.length})</summary>${R.warn.map(w=>`<p class="small">⚠️ ${w}</p>`).join('')}</details>` : '';
   const ch = showCharge ? `<p class="small">⚡ Charging test at a ${m.station} kW station: ${pf.dcp>0?`peak ${Math.round(pf.dcp)} kW, 10→80 % in ${Math.round(pf.dc)} min.`:'no DC charging possible.'}</p>` : '';
@@ -11754,9 +11761,9 @@ function evHub(){
   const ni = EV_LIST.findIndex((m,i)=>!p.m[m.id] && evUnlocked(i)), nx = EV_LIST[ni>=0 ? ni : 0];
   const card = (m,i) => { const r = p.m[m.id], lock = !evUnlocked(i), t = EV_TYPES[m.type];
     return `<button class="evh-card t-${m.type} ${lock?'locked':''} ${r?'done':''} ${i===ni?'next':''}" data-ev="mission" data-v="${m.id}"><span class="evh-n">${lock?'🔒':i+1}</span><span class="evh-type">${t[0]} ${t[1]}</span><b>${evEsc(m.title)}</b><small>📍 ${evEsc(m.place)}</small>${r?evStars(r.s):i===ni?'<span class="evh-go">Play ▶</span>':''}</button>`; };
-  const labs = [['evem','⚡','Electromagnetism lab'],['evmotor','🧲','Motor lab'],['evpack','🔋','Battery pack lab']], vids = ['motor','pwm','bms','chem','cp','taper','regen','v2g','lca'].filter(k=>EXPL[k]);
+  const labs = [['evem','⚡','Electromagnetism lab'],['evmotor','🧲','Motor lab'],['evpack','🔋','Battery pack lab'],['evbms','🛡️','BMS workshop']], vids = ['motor','pwm','bms','chem','cp','taper','regen','v2g','lca'].filter(k=>EXPL[k]);
   evShell(`<div class="evh">
-    <header class="card evh-top"><img src="${wsWorlds.ev.image}" alt="Mira"><div class="evh-intro"><div class="where">World 2 · Mira's EV Engineering</div><h2>From a garage in Pune to a city that runs on wind</h2><p>Every mission is a real engineering problem: build it, test it, watch it fail, fix it. ${EV_CH.length} chapters, ${EV_LIST.length} missions, four ways to play.</p>
+    <header class="card evh-top"><img src="${wsWorlds.ev.image}" alt="Mira"><div class="evh-intro"><div class="where">World 2 · Mira's EV Engineering</div><h2>From a garage in Pune to a city that runs on wind</h2><p>Every mission is a real engineering problem: build it, test it, watch it fail, fix it. ${EV_CH.length} chapters, ${EV_LIST.length} missions, four ways to play.</p>${fglLvlHTML()}<button class="ev-btn" data-ev="sources" style="margin-top:6px">📚 Formulas and sources</button>
       <div class="evh-stats"><span><b>${done}</b>/${EV_LIST.length} missions</span><span><b>${stars}</b>/${EV_LIST.length*3} ★</span><span><b>${co2>=10?Math.round(co2).toLocaleString('en-US'):co2.toFixed(1)}</b> t CO₂/yr saved by your designs</span></div></div>
       <div class="evh-acts"><button class="big" data-ev="mission" data-v="${nx.id}">▶ ${done && ni<0 ? 'Replay' : 'Play'}: ${evEsc(nx.title)}</button><button class="ev-btn" data-ev="worlds">🌍 Switch world</button></div></header>
     <section class="card evh-learn"><div><h3>🧪 Hands-on labs</h3><div class="evh-row">${labs.map(([id,ic,n])=>`<button class="ev-btn ${p.lab[id]?'done':''}" data-ev="evlab" data-v="${id}">${ic} ${n}${p.lab[id]?' ✓':''}</button>`).join('')}</div></div>
@@ -11797,6 +11804,7 @@ function evQuizEnd(){
   const i = evIdx(m), nx = EV_LIST[i+1]; if(r){ sfx.win(); confetti(40); }
   const lesson = m.lesson || (m.learn ? m.learn.join(' · ') : '');
   modal(`<div class="stars">${r ? '★'.repeat(r.s)+'<span class="dim">'+'★'.repeat(3-r.s)+'</span>' : '<span class="dim">★★★</span>'}</div><h2>${evEsc(m.title)}${r?': complete!':''}</h2><p>Quiz: <b>${ok}/${n}</b> correct${xp?` · <b>+${xp} XP</b>`:''}</p>${lesson?`<p class="exp">💡 ${lesson}</p>`:''}
+    <h3 style="margin:8px 0 2px">🌍 UN Global Goals this mission supports</h3>${fglSdgHTML(fglSdgs(m))}
     <div class="evq-acts">${r && nx ? `<button class="big" data-ev="mission" data-v="${nx.id}">Next: ${evEsc(nx.title)} ▶</button>` : ''}<button class="big alt" data-ev="hub">Mira's hub</button></div>`);
 }
 
@@ -12065,6 +12073,62 @@ LABS.lines = {title:'Power Line Lab: why high voltage?',
    if(st.sea==='1' && st.km>=150 && st.dc==='1' && pct<5) task(2,'On long sea cables AC wastes its current charging the cable. HVDC has no charging current, so offshore wind farms far from shore use it.');
   });
  }};
+/* ---- World 2: BMS workshop (engineer level) ---- */
+LABS.evbms = {ev:1, title:'BMS Workshop: the battery\'s guardian',
+ tasks:['Switch on a 400 V pack without welding the contactors (precharge)','Keep the SOC estimate within 3 % after a drive','Balance 8 cells to within 1 %','Fast-charge without passing 45 °C'],
+ intro:'A battery management system measures every cell, estimates charge and health, balances cells, controls the contactors and protects against heat. Four real engineering problems, no shortcuts.',
+ hello:'Mira here! Start with the switch-on sequence. Order matters, and so does time: τ = R × C.',
+ learn:['Precharge: charge the inverter capacitor through a resistor first; τ = R·C, wait about 3τ (95 %)','Closing straight onto an empty capacitor gives thousands of amps and welds contactors','Coulomb counting drifts with sensor offset; the OCV curve corrects it, but LFP\'s flat curve hides SOC in the middle','Passive balancing burns energy in resistors; active balancing moves it between cells','Heat ∝ I²R: the BMS derates current as cells warm up to stop runaway'],
+ init(stage, read){
+  const st = {mode:'pre', R:47, neg:0, pc:0, pos:0, vc:0, t:0, weld:0, log:[],
+    soc:80, est:80, bias:0.5, chem:'nmc', drv:0, cells:[0,0,0,0,0,0,0,0].map((_,i)=>70+[3,-2,5,0,-4,2,6,-1][i]), bal:'passive', balOn:0, lost:0, chg:0,
+    T:25, amps:250, der:'0', dlim:45};
+  stage.innerHTML = `${evLabBack}<div id="bmMode">${segHTML('mode',[['pre','1 · Precharge'],['soc','2 · SOC estimate'],['bal','3 · Balancing'],['th','4 · Thermal']],'pre','Workshop')}</div><canvas id="bmC" width="600" height="280" class="ev-canvas"></canvas><div class="lab-ctl" id="bmCtl"></div>`;
+  read.innerHTML = `<h3>BMS screen</h3><div class="bigv"><span id="bmV">0</span> <small id="bmU"></small></div><div class="ev-mini" id="bmM"></div>`;
+  const btn = (id,l) => `<button class="ev-btn" id="${id}">${l}</button>`, C = 1000e-6, VP = 400;
+  const ctl = () => { const m = st.mode; $('#bmCtl').innerHTML =
+    m==='pre' ? `<label>Precharge resistor <b id="bmRv">${st.R} Ω</b><input type="range" id="bmR" min="5" max="200" value="${st.R}"></label><div class="exb">${btn('bN','1 · Close MAIN −')}${btn('bP','2 · Close PRECHARGE')}${btn('bM','3 · Close MAIN +')}${btn('bO','4 · Open PRECHARGE')}${btn('bX','Reset')}</div>`
+    : m==='soc' ? `${segHTML('chem',[['nmc','NMC (sloped OCV)'],['lfp','LFP (flat OCV)']],st.chem,'Cells')}<label>Current sensor offset <b id="bmBv">${st.bias} A</b><input type="range" id="bmB" min="0" max="3" step="0.1" value="${st.bias}"></label><div class="exb">${btn('bD','🚗 Drive 1 h (−20 A avg)')}${btn('bRst','🛑 Rest 1 h, recalibrate from OCV')}${btn('bX','Reset')}</div>`
+    : m==='bal' ? `${segHTML('bal',[['passive','Passive (bleed resistors)'],['active','Active (move charge)']],st.bal,'Method')}<div class="exb">${btn('bB','Balance for 1 h')}${btn('bC','Charge until a cell is full')}${btn('bX','Reset')}</div>`
+    : `<label>Charge current <b id="bmAv">${st.amps} A</b><input type="range" id="bmA" min="50" max="500" step="10" value="${st.amps}"></label>${segHTML('der',[['0','No derating'],['1','BMS derating on']],st.der,'Protection')}<label>Derate above <b id="bmLv">${st.dlim} °C</b><input type="range" id="bmL" min="30" max="55" value="${st.dlim}"></label><div class="exb">${btn('bF','⚡ Fast-charge 20 min')}${btn('bX','Reset')}</div>`;
+    bindSegs($('#bmCtl'), st, ()=>{});
+    const on = (id,f) => { const e = $('#'+id); if(e) e.onclick = f; }, inp = (id,k,lab,u) => { const e = $('#'+id); if(e) e.oninput = ev=>{ st[k] = +ev.target.value; $('#'+lab).textContent = st[k]+u; }; };
+    inp('bmR','R','bmRv',' Ω'); inp('bmB','bias','bmBv',' A'); inp('bmA','amps','bmAv',' A'); inp('bmL','dlim','bmLv',' °C');
+    on('bX', ()=>{ Object.assign(st, {neg:0,pc:0,pos:0,vc:0,t:0,weld:0,soc:80,est:80,cells:[73,68,75,70,66,72,76,69],lost:0,T:25,drv:0}); });
+    on('bN', ()=>{ st.neg = 1; }); on('bP', ()=>{ if(!st.neg) return evToast?0:0; st.pc = 1; st.t = 0; });
+    on('bM', ()=>{ const I = (VP-st.vc)/0.05; if(st.neg && VP-st.vc > 20){ st.weld = Math.round(I); sfx.err(); shake&&shake(); } st.pos = 1; if(!st.weld) st.vc = VP; });
+    on('bO', ()=>{ st.pc = 0; if(st.neg && st.pos && !st.weld) task(0, `Clean start. With R = ${st.R} Ω and C = 1000 µF, τ = ${(st.R*C*1000).toFixed(0)} ms, so 3τ ≈ ${(3*st.R*C*1000).toFixed(0)} ms. Every EV does this in under a second when you press START.`); });
+    on('bD', ()=>{ st.soc = Math.max(5, st.soc - 20*100/100); st.est = st.est - (20 - st.bias)*100/100; st.drv++; });
+    on('bRst', ()=>{ const flat = st.chem==='lfp' && st.soc>20 && st.soc<90; st.est = st.soc + (flat ? (Math.random()<.5?-1:1)*(4+Math.random()*4) : (Math.random()-.5)); if(st.drv>=1 && Math.abs(st.est-st.soc)<3) task(1, flat ? '' : 'The OCV curve reset the drift. On LFP this only works near empty or full, which is why LFP cars ask you to charge to 100 % once a week.'); });
+    on('bB', ()=>{ const mn = Math.min(...st.cells), mx = Math.max(...st.cells); st.cells = st.cells.map(c=>{ if(st.bal==='passive'){ const d = Math.min(c-mn, 1.2); st.lost += d*0.36; return c-d; } const avg = st.cells.reduce((a,b)=>a+b,0)/8, d = Math.max(-3, Math.min(3, avg-c)); if(d<0) st.lost += -d*0.036; return c + d*(d>0?.9:1); }); if(Math.max(...st.cells)-Math.min(...st.cells) < 1) task(2, `Balanced. ${st.bal==='passive' ? 'Passive balancing burned '+st.lost.toFixed(1)+' Wh as heat: cheap and simple.' : 'Active balancing moved charge between cells and lost only '+st.lost.toFixed(1)+' Wh: better for big packs.'}`); });
+    on('bC', ()=>{ const mx = Math.max(...st.cells), add = 100-mx; st.cells = st.cells.map(c=>c+add); });
+    on('bF', ()=>{ st.chg = 20*60; st.T = 25; st.peak = 25; });
+  };
+  bindSegs($('#bmMode'), st, ctl); ctl();
+  const g = $('#bmC').getContext('2d');
+  loop((dt, now)=>{ g.clearRect(0,0,600,280); const set = (v,u,m) => { $('#bmV').textContent = v; $('#bmU').textContent = u; $('#bmM').innerHTML = m; };
+   if(st.mode==='pre'){ if(st.neg && st.pc && !st.pos){ st.t += dt; st.vc = VP*(1-Math.exp(-st.t/(st.R*C*20))); }
+     const box = (x,y,l,on) => { g.fillStyle = on ? '#2fb36b' : '#cfd8e0'; g.fillRect(x,y,70,30); labTxt(g,l,x+35,y+20,12,on?'#fff':'#173047','center'); };
+     g.fillStyle = '#ff8a3d'; g.fillRect(30,80,60,120); labTxt(g,'400 V',60,145,14,'#fff','center'); box(140,60,'MAIN +',st.pos); box(140,180,'MAIN −',st.neg); box(260,110,'PRE '+st.R+'Ω',st.pc);
+     g.strokeStyle = '#556'; g.lineWidth = 3; g.beginPath(); g.moveTo(90,90); g.lineTo(140,75); g.moveTo(210,75); g.lineTo(420,75); g.moveTo(90,125); g.lineTo(260,125); g.moveTo(330,125); g.lineTo(380,125); g.lineTo(380,75); g.moveTo(90,190); g.lineTo(140,195); g.moveTo(210,195); g.lineTo(420,195); g.stroke();
+     g.fillStyle = '#1f86c2'; g.fillRect(420,75,14,120); g.fillRect(442,75,14,120); labTxt(g,'Inverter',470,120,13); labTxt(g,'capacitor 1000 µF',470,138,12,'#5b6f80');
+     g.fillStyle = '#e3ecf3'; g.fillRect(30,240,540,14); g.fillStyle = st.vc>=.95*VP ? '#2fb36b' : '#ffb300'; g.fillRect(30,240,540*st.vc/VP,14); labTxt(g,"Capacitor voltage (animation slowed 20x so you can watch it)",30,234,12,"#5b6f80");
+     if(st.weld){ labTxt(g,`💥 ${st.weld.toLocaleString('en-US')} A inrush: contacts WELDED. Reset and precharge first!`,300,30,15,'#c62828','center'); }
+     set(Math.round(st.vc),'V on capacitor',`<span>τ = R·C <b>${(st.R*C*1000).toFixed(0)} ms</b></span><span>Ready at 95 % <b>${(3*st.R*C*1000).toFixed(0)} ms</b></span>`); }
+   if(st.mode==='soc'){ const err = st.est-st.soc;
+     g.strokeStyle = '#7b61ff'; g.lineWidth = 3; g.beginPath(); for(let s=0;s<=100;s+=2){ const v = st.chem==='lfp' ? 3.0+0.3*(s/100)+(s<10?-(10-s)*.04:0)+(s>95?(s-95)*.05:0)-(s>10&&s<95?0.18:0)+0.18 : 3.3+0.9*(s/100); const x = 50+s*5, y = 240-(v-2.9)*300; s ? g.lineTo(x,y) : g.moveTo(x,y); } g.stroke(); labTxt(g,'OCV vs SOC (cell voltage at rest)',50,24,14);
+     const dot = (s,c) => { const v = st.chem==='lfp' ? 3.0+0.3*(s/100)+(s<10?-(10-s)*.04:0)+(s>95?(s-95)*.05:0)+(s>10&&s<95?0:0.18)-0.18+0.18*0 : 3.3+0.9*(s/100); g.fillStyle = c; g.beginPath(); g.arc(50+s*5, 240-(v-2.9)*300, 7, 0, 7); g.fill(); };
+     dot(Math.max(0,Math.min(100,st.soc)),'#2fb36b'); dot(Math.max(0,Math.min(100,st.est)),'#ff6b5b'); labTxt(g,'● true',460,60,13,'#2fb36b'); labTxt(g,'● BMS estimate',460,80,13,'#ff6b5b');
+     set(err.toFixed(1),'% error',`<span>True SOC <b>${st.soc.toFixed(0)} %</b></span><span>BMS shows <b>${st.est.toFixed(1)} %</b></span><span>Drift per hour <b>${st.bias.toFixed(1)} Ah</b></span>`); }
+   if(st.mode==='bal'){ const mn = Math.min(...st.cells), mx = Math.max(...st.cells); st.cells.forEach((c,i)=>{ const x = 40+i*68; g.fillStyle = '#e3ecf3'; g.fillRect(x,40,46,200); g.fillStyle = c>=99.9 ? '#ff6b5b' : c===mn ? '#ffb300' : '#2fb36b'; g.fillRect(x,240-c*2,46,c*2); labTxt(g,c.toFixed(1)+'%',x+23,262,12,'#173047','center'); });
+     labTxt(g,'Pack stops charging when the FULLEST cell hits 100 %, and stops driving when the EMPTIEST hits 0 %.',300,24,12,'#5b6f80','center');
+     set((mx-mn).toFixed(1),'% spread',`<span>Usable range <b>${(100-(mx-mn)).toFixed(0)} %</b></span><span>Energy burned <b>${st.lost.toFixed(1)} Wh</b></span>`); }
+   if(st.mode==='th'){ if(st.chg>0){ const k = Math.min(st.chg, 60*dt*8); st.chg -= k; let I = st.amps; if(st.der==='1' && st.T>st.dlim) I = st.amps*Math.max(.2, 1-(st.T-st.dlim)/8); const heat = I*I*0.0008, cool = (st.T-25)*0.9; st.T += (heat-cool)*k/600; st.peak = Math.max(st.peak||25, st.T); st.Inow = I; if(st.chg<=0 && st.peak<=45 && st.amps>=250) task(3, `The BMS cut current as the cells warmed (${st.dlim} °C trigger), so the pack stayed cool. Real cars do exactly this: that is why fast charging slows down.`); }
+     const T = st.T, col = T>60 ? '#c62828' : T>45 ? '#ff8a3d' : '#2fb36b'; g.fillStyle = '#e3ecf3'; g.fillRect(270,30,60,220); g.fillStyle = col; const h = Math.min(220, (T-0)*2.2); g.fillRect(270,250-h,60,h); [45,60].forEach(v=>{ g.strokeStyle = '#c62828'; g.setLineDash([5,4]); g.beginPath(); g.moveTo(240,250-v*2.2); g.lineTo(360,250-v*2.2); g.stroke(); g.setLineDash([]); labTxt(g,v+' °C',370,254-v*2.2,12,'#c62828'); });
+     labTxt(g,'Heat ∝ I² · R',40,40,15); if(T>60) labTxt(g,'⚠️ Cells ageing fast; above ~130 °C thermal runaway',40,70,13,'#c62828');
+     set(T.toFixed(1),'°C',`<span>Current now <b>${Math.round(st.Inow||0)} A</b></span><span>Peak <b>${(st.peak||25).toFixed(1)} °C</b></span>`); }
+  });
+ }};
 /* =================== LAUNCH: sign-up, quick start, share card, install =================== */
 function fglShareCard(o){
   const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 630; const g = cv.getContext('2d');
@@ -12127,6 +12191,52 @@ function fglIntro(done){
   const step = () => { const [cls, cap, sec] = S[k]; el.dataset.s = cls; el.querySelector('.fi-cap').textContent = cap; if(cls==='five'){ setTimeout(()=>{ try{ sfx.win(); confetti(80); }catch(e){} }, 1600); } else try{ sfx.click(); }catch(e){} if(++k < S.length) tm = setTimeout(step, sec*1000); };
   $('#fiSkip').onclick = end; $('#fiGo').onclick = end; try{ actx(); }catch(e){} step();
 }
+/* ---------- Interactive CO₂ explorer (EV vs petrol over the vehicle's life) ---------- */
+const SDG = {4:['Quality education','#c5192d'],7:['Affordable and clean energy','#fcc30b'],9:['Industry, innovation and infrastructure','#fd6925'],11:['Sustainable cities and communities','#fd9d24'],12:['Responsible consumption and production','#bf8b2e'],13:['Climate action','#3f7e44'],3:['Good health and well-being','#4c9f38'],14:['Life below water','#0a97d9']};
+function fglSdgs(m){ const s = new Set([4,13]); const v = m.veh||'', t = m.type; if(['map','ns'].includes(t) || /depot|campus|apart|finale|brt/.test(m.id)) { s.add(7); s.add(11); } if(t==='vb') { s.add(9); s.add(3); } if(/recycle|lca|weakmod|chem/.test(m.id)) s.add(12); if(/ferry/.test(v+m.id)) s.add(14); if(/scoot|rick|bus|brt|dabba|van/.test(m.id)) s.add(11); return [...s].sort((a,b)=>a-b); }
+function fglSdgHTML(ids){ return `<div class="sdg">${ids.map(i=>`<span style="--c:${SDG[i][1]}" title="UN SDG ${i}: ${SDG[i][0]}"><b>${i}</b>${SDG[i][0]}</span>`).join('')}</div>`; }
+function fglCo2Explorer(c){
+  if(!c || !c.life) return;
+  const st = {grid:c.grid, km:Math.round(c.life)};
+  const presets = [['Norway',30],['Sweden',35],['EU',211],['USA',384],['World',471],['China',555],['India',705],['Own solar',45]];
+  modal(`<h2>📊 CO₂ explorer</h2><p class="small">Move the sliders: the chart and pies update instantly. Numbers are life-cycle CO₂e: making the vehicle and battery, plus the fuel or electricity it uses.</p>
+   <div class="cx"><svg id="cxL" viewBox="0 0 520 240"></svg><div class="cx-pies"><div><svg id="cxP1" viewBox="0 0 120 120"></svg><b>Electric</b><small id="cxT1"></small></div><div><svg id="cxP2" viewBox="0 0 120 120"></svg><b>Petrol / diesel</b><small id="cxT2"></small></div></div></div>
+   <div class="cx-legend"><span style="--c:#7b61ff">Battery making</span><span style="--c:#9aa5b1">Vehicle making</span><span style="--c:#2fb36b">Electricity</span><span style="--c:#ff6b5b">Fuel</span></div>
+   <label class="cx-sl">Grid carbon intensity <b id="cxG"></b><input type="range" id="cxGr" min="0" max="900" step="5" value="${st.grid}"></label><div class="exb cxp">${presets.map(([n,v])=>`<button class="ev-btn" data-gp="${v}">${n} ${v}</button>`).join('')}</div>
+   <label class="cx-sl">Distance driven <b id="cxK"></b><input type="range" id="cxKr" min="1000" max="${Math.round(c.life*1.5)}" step="1000" value="${st.km}"></label><p id="cxS" class="exp"></p><button class="big" onclick="closeModal()">Close</button>`);
+  const pie = (id, parts) => { const tot = parts.reduce((a,p)=>a+p[0],0)||1; let a0 = -Math.PI/2; $('#'+id).innerHTML = parts.map(([v,col])=>{ const a1 = a0 + v/tot*2*Math.PI, L = a1-a0>Math.PI?1:0, p = `M60 60 L${60+50*Math.cos(a0)} ${60+50*Math.sin(a0)} A50 50 0 ${L} 1 ${60+50*Math.cos(a1)} ${60+50*Math.sin(a1)} Z`; a0 = a1; return v>0 ? `<path d="${p}" fill="${col}"/>` : ''; }).join('')+'<circle cx="60" cy="60" r="24" fill="#fff"/>'; };
+  const draw = () => { const use = c.k*st.grid, K = st.km, evAt = km => (c.bat+c.vmfg)*1e6 + use*km, iceAt = km => c.iceMfg*1e6 + c.iceFuel*km, maxKm = Math.round(c.life*1.5), ymax = Math.max(evAt(maxKm), iceAt(maxKm))/1e6;
+    const X = km => 50+km/maxKm*450, Y = t => 210-t/ymax*190, line = f => Array.from({length:31},(_,i)=>{ const km = i/30*maxKm; return `${i?'L':'M'}${X(km).toFixed(1)} ${Y(f(km)/1e6).toFixed(1)}`; }).join(' ');
+    const be = c.iceFuel>use ? ((c.bat+c.vmfg)-c.iceMfg)*1e6/(c.iceFuel-use) : Infinity;
+    $('#cxL').innerHTML = `<line x1="50" y1="210" x2="505" y2="210" stroke="#9aa5b1"/><line x1="50" y1="15" x2="50" y2="210" stroke="#9aa5b1"/><text x="50" y="232" class="cx-t">0 km</text><text x="500" y="232" class="cx-t" text-anchor="end">${maxKm.toLocaleString('en-US')} km</text><text x="46" y="20" class="cx-t" text-anchor="end">${ymax.toFixed(ymax<10?1:0)} t</text>
+      <path d="${line(iceAt)}" stroke="#ff6b5b" stroke-width="4" fill="none"/><path d="${line(evAt)}" stroke="#2fb36b" stroke-width="4" fill="none"/>
+      ${isFinite(be)&&be<maxKm ? `<circle cx="${X(be)}" cy="${Y(evAt(be)/1e6)}" r="7" fill="#ffc21a" stroke="#173047" stroke-width="2"/><text x="${X(be)}" y="${Y(evAt(be)/1e6)-12}" class="cx-t" text-anchor="middle">break-even ${Math.round(be).toLocaleString('en-US')} km</text>` : ''}
+      <line x1="${X(K)}" y1="15" x2="${X(K)}" y2="210" stroke="#173047" stroke-dasharray="4 4"/><text x="80" y="34" class="cx-t" style="fill:#2fb36b">● electric</text><text x="170" y="34" class="cx-t" style="fill:#ff6b5b">● fossil</text>`;
+    const ev = [[c.bat*1e6,'#7b61ff'],[c.vmfg*1e6,'#9aa5b1'],[use*K,'#2fb36b']], ic = [[c.iceMfg*1e6,'#9aa5b1'],[c.iceFuel*K,'#ff6b5b']], te = ev.reduce((a,p)=>a+p[0],0)/1e6, ti = ic.reduce((a,p)=>a+p[0],0)/1e6;
+    pie('cxP1', ev); pie('cxP2', ic); $('#cxT1').textContent = te.toFixed(te<10?2:1)+' t CO₂e'; $('#cxT2').textContent = ti.toFixed(ti<10?2:1)+' t CO₂e';
+    $('#cxG').textContent = st.grid+' g/kWh'; $('#cxK').textContent = K.toLocaleString('en-US')+' km';
+    $('#cxS').innerHTML = te<ti ? `After ${K.toLocaleString('en-US')} km the electric version has emitted <b>${(ti-te).toFixed(ti<10?2:1)} t less</b> (${Math.round((1-te/ti)*100)} % lower). Cleaner grid = steeper win.` : `On this grid and distance the electric version has not paid back its battery yet. Try a cleaner grid or drive further.`; };
+  $('#cxGr').oninput = e=>{ st.grid = +e.target.value; draw(); }; $('#cxKr').oninput = e=>{ st.km = +e.target.value; draw(); };
+  $$('[data-gp]').forEach(b=>b.onclick = ()=>{ st.grid = +b.dataset.gp; $('#cxGr').value = st.grid; draw(); }); draw();
+}
+EVA.co2x = () => fglCo2Explorer(EVB && EVB.lastCo2);
+/* ---------- Difficulty level: Explorer (10–15), Engineer (college), Expert (master's) ---------- */
+function fglLvl(){ return prog.lvl || 'explorer'; }
+function fglLvlHTML(){ const L = [['explorer','🧭 Explorer','ages 10–15: guide on'],['engineer','🛠️ Engineer','college: no guide, think first'],['expert','🎓 Expert','master\'s: no guide + calculations']];
+  return `<div class="lvl">${L.map(([k,n,d])=>`<button class="${fglLvl()===k?'on':''}" data-ev="lvl" data-v="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>`; }
+EVA.lvl = v => { prog.lvl = v; prog.ev = prog.ev || {}; prog.ev.guide = v==='explorer'; save(); evHub(); };
+EVA.calc = () => { const c = EVB && EVB.lastCo2; if(!c || !c.life) return;
+  const evMfg = c.bat+c.vmfg, use = c.k*c.grid, ans = (evMfg-c.iceMfg)*1e6/(c.iceFuel-use);
+  if(!isFinite(ans) || ans<=0) return evSay('On this grid the EV never breaks even, so there is nothing to calculate. Try a cleaner grid in the CO₂ explorer.');
+  const right = Math.round(ans/100)*100, opts = [...new Set([right, Math.round(ans*1.6/100)*100, Math.round(ans*.55/100)*100, Math.round(evMfg*1e6/c.iceFuel/100)*100])].sort(()=>Math.random()-.5);
+  modal(`<h2>🧮 Expert calculation: CO₂ break-even</h2><p>Your EV: making it emits <b>${evMfg.toFixed(2)} t</b> (battery ${c.bat.toFixed(2)} t + vehicle ${c.vmfg.toFixed(2)} t). It uses <b>${use.toFixed(0)} g CO₂/km</b> on this grid (${c.grid} g/kWh).<br>Fossil twin: making it emits <b>${c.iceMfg.toFixed(2)} t</b>, fuel emits <b>${c.iceFuel.toFixed(0)} g/km</b> (well-to-wheel).</p><p><b>After how many km has the EV emitted less in total?</b></p>
+   <div class="exb cxp">${opts.map(v=>`<button class="ev-btn" data-cv="${v}">${v.toLocaleString('en-US')} km</button>`).join('')}</div><p class="exp" id="cAns" hidden>Break-even = (EV making − fossil making) ÷ (fossil g/km − EV g/km) = (${evMfg.toFixed(2)} − ${c.iceMfg.toFixed(2)}) t ÷ (${c.iceFuel.toFixed(0)} − ${use.toFixed(0)}) g/km = <b>${right.toLocaleString('en-US')} km</b>.</p><button class="big" onclick="closeModal()">Close</button>`);
+  $$('[data-cv]').forEach(b=>b.onclick = ()=>{ const ok = +b.dataset.cv===right; b.style.background = ok ? '#2fb36b' : '#ff6b5b'; b.style.color = '#fff'; $('#cAns').hidden = false; if(ok){ sfx.win(); addXP(30); } else sfx.err(); }); };
+
+/* ---------- Sources and formulas (what the simulations are built on) ---------- */
+EVA.sources = () => modal(`<h2>📚 Formulas and sources</h2><p class="small">The simulations use textbook equations with real published data. They are simplified models for learning (no full electrochemistry or FEM), so treat numbers as good estimates, not design sign-off.</p>
+<h3>Formulas used</h3><ul class="small"><li>Driving power: P = (m·g·Crr + ½·ρ·CdA·v² + m·g·sinθ + m·a)·v / η</li><li>Pack: V = S × V<sub>cell</sub>, E = S × P × V<sub>cell</sub> × Ah; heat = I²·R</li><li>Precharge: V<sub>c</sub> = V(1 − e<sup>−t/RC</sup>); SOC by coulomb counting ∫I·dt corrected with the OCV curve</li><li>Motor: n<sub>sync</sub> = 120·f / poles; back-EMF ∝ speed; V/f constant up to base speed, then field weakening</li><li>Electromagnetism: B = μ₀·I/(2πr) (wire), B = μ₀·μ<sub>r</sub>·N·I/L (coil, iron saturates near 1.7 T), ε = −N·dΦ/dt (Faraday)</li><li>Transmission: I = P/(√3·V), loss = 3·I²·R; life-cycle CO₂ = making + use × km</li></ul>
+<h3>Data sources</h3><ul class="small"><li>Grid carbon intensity: Ember, Global Electricity Review (2024) and EEA</li><li>Fuel CO₂ (well-to-wheel): EU JEC Well-to-Wheels v5 (2020), IPCC AR5 factors</li><li>Battery manufacturing CO₂ and EV vs petrol life cycle: ICCT (2021) "A global comparison of the life-cycle GHG emissions of cars"; IEA Global EV Outlook 2024</li><li>Battery prices: BloombergNEF Battery Price Survey (Dec 2024: $115/kWh pack average; Dec 2025: $108/kWh). Game cell prices: LFP $58, NMC $100 per kWh</li><li>Solar, wind, hydro, geothermal capital cost: IRENA <i>Renewable Power Generation Costs in 2024</i> (utility PV ~$690/kW world average, onshore wind ~$1,040/kW, offshore ~$2,850/kW) and NREL Annual Technology Baseline 2024. Game uses regional 2024–25 values (e.g. PV $550/kW in India, onshore wind $1,400/kW in Europe)</li><li>Nuclear and SMR: IEA/NEA <i>Projected Costs of Generating Electricity</i> 2020 and recent Western builds</li><li>Cell data (voltage, Wh/kg, cycles): manufacturer datasheets (CATL, LG, Panasonic, Toshiba SCiB) and Plett, <i>Battery Management Systems</i> (2015)</li><li>Motors and inverters: Chapman, <i>Electric Machinery Fundamentals</i>; Mohan, <i>Power Electronics</i>; Hendershot and Miller, <i>Design of Brushless PM Motors</i></li><li>Charging: IEC 61851-1 (control pilot), ISO 15118, CharIN MCS, SAE J3105</li></ul><button class="big" onclick="closeModal()">Close</button>`);
 /* =================== BOOT (runs after every fragment is defined) =================== */
 setMuteIcon(); heroSvg(); goHome();
 openWorldHub();
