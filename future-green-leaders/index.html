@@ -1126,6 +1126,10 @@ body{background:radial-gradient(ellipse at 85% -5%,#fff4c2 0,transparent 40%),li
 .px-face{width:clamp(90px,14vw,170px);height:clamp(90px,14vw,170px);border-radius:50%;object-fit:cover;object-position:center 15%;border:5px solid #ffc21a;box-shadow:0 6px 0 #0005;animation:pxPop .6s cubic-bezier(.3,1.6,.5,1) both}
 .px-face.mira{order:2;border-color:#26c6da}.px-name{position:absolute;bottom:-10px;font:900 14px Nunito,sans-serif;color:#fff;background:#0009;padding:2px 10px;border-radius:9px}.px-name.ari{left:6vw}.px-name.mira{right:6vw}
 @keyframes pxPop{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
+.call-help{position:fixed;right:18px;bottom:18px;z-index:900;display:flex;align-items:center;gap:8px;background:#26c6da;color:#fff;border:0;border-radius:40px;padding:6px 16px 6px 6px;font:900 15px Nunito,sans-serif;box-shadow:0 6px 0 #0097a7,0 10px 24px #0004;cursor:pointer;animation:callBob 2.4s ease-in-out infinite}
+.call-help.ari{background:#ffb300;box-shadow:0 6px 0 #c68400,0 10px 24px #0004}.call-help img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:center 15%;border:3px solid #fff}
+.call-help:hover{transform:scale(1.06)}@keyframes callBob{50%{transform:translateY(-4px)}}
+.call-opts{display:grid;gap:10px;margin-top:12px}.call-opts .big{width:100%;margin:0}
 </style>
 </head>
 <body>
@@ -10491,7 +10495,7 @@ function evAfterDrive(){
   const ch = showCharge ? `<p class="small">⚡ Charging test at a ${m.station} kW station: ${pf.dcp>0?`peak ${Math.round(pf.dcp)} kW, 10→80 % in ${Math.round(pf.dc)} min.`:'no DC charging possible.'}</p>` : '';
   EVB.lastCo2 = c;
   EVB.coach = pass ? null : evCoachSteps(R, m, pf);
-  if(!pass){ EVB.fails = (EVB.fails||0)+1; if([3,5,7].includes(EVB.fails)) setTimeout(()=>{ evSay('This one is tricky! Let me walk you through it.'); evCoach(0); }, 2500); }
+  if(!pass){ EVB.fails = (EVB.fails||0)+1; if([1,3,5].includes(EVB.fails)) setTimeout(()=>callMenu(1), 2500); }
   if(pass) evRecordBest(m, stars, c ? c.save : 0);
   modal(`<div class="stars">${stars?'★'.repeat(stars)+'<span class="dim">'+'★'.repeat(3-stars)+'</span>':'<span class="dim">★★★</span>'}</div><h2>${pass?'Test passed!':run.endFrac<1?'Test failed':'Some targets missed'}</h2>${why}<table class="ev-res"><tr><th>Target</th><th>Measured</th><th>Need</th></tr>${rows}</table>${ch}${co2}${warn}
     ${pass ? `<button class="big" data-ev="finish">Quiz & finish ▶</button><button class="big alt" data-ev="share">📤 Share</button><button class="big alt" data-ev="close">Improve design</button>` : `<button class="big" data-ev="coach" data-v="0">🧭 Coach me step by step</button><button class="big alt" data-ev="close">Fix the design</button><button class="big alt" data-ev="learn">🎬 Learn</button>`}`);
@@ -10655,7 +10659,7 @@ function evsScene(){
     if(ch==='t'){ evCyl(G,.05,.06,.3,0x7a5a3a,X,.2,Z); const c = new THREE.Mesh(new THREE.ConeGeometry(.3,.6,8), evMat(0x2e8b57)); c.position.set(X,.6,Z); c.castShadow = true; G.add(c); }
     if(ch==='G'){ evBox(G,.8,.08,.8,0x9aa6b2,X,.1,Z); evRod(G,[X-.25,.1,Z],[X-.25,1.1,Z],.03,0x777); evRod(G,[X+.25,.1,Z],[X+.25,1.1,Z],.03,0x777); evRod(G,[X-.35,1.0,Z],[X+.35,1.0,Z],.02,0x777); evBox(G,.3,.3,.3,0x2e8b57,X,.3,Z); const s = evSph(G,.08,0xffd23f,X,1.25,Z,{emissive:0xffd23f, emissiveIntensity:.6}); }
   }));
-  EV3.dist = Math.max(cols, rows)*1.25+2; EV3.dmin = 4; EV3.dmax = 40; EV3.tx = 0; EV3.ty = 0; EV3.tz = 0; EV3.yaw = .55; EV3.pitch = .85;
+  EV3.dist = Math.max(cols, rows)*1.0+1.5; EV3.dmin = 3; EV3.dmax = 40; EV3.tx = 0; EV3.ty = 0; EV3.tz = 0; EV3.yaw = .55; EV3.pitch = .85;
   EV3.pick = (pk, pt) => { if(!pt) return; const x = Math.round(pt.x - EVSS.ox), y = Math.round(pt.z - EVSS.oz); if(x>=0 && y>=0 && x<EVSS.cols && y<EVSS.rows) evsTap([x,y]); };
   EV3.tick = (dt, t) => evsTick(dt, t);
   EVSS.parts = new THREE.Group(); sc.add(EVSS.parts); EVSS.cars = new THREE.Group(); sc.add(EVSS.cars); EVSS.vmesh = {};
@@ -12810,6 +12814,57 @@ const PX_INTRO = [[{dirty:1},[.5,.5,.9],[.6,.58,2.2],'2026. Most of our power st
   [{wind:1,solar:1,evs:1,rocket:2},[.6,.3,2.2],[.5,.45,.95],'80 missions in real places. You design it, wire it, test it, and fix it.','sparkle',[]]];
 const _fglIntro = fglIntro; fglIntro = done => { if(location.protocol==='https:' && !fglIntro.tried){ fglIntro.tried = 1; return fetch('intro.mp4',{method:'HEAD'}).then(r=>r.ok ? fglIntroVideo(done) : fglIntro(done)).catch(()=>fglIntro(done)); }
   pxPlay(PX_INTRO, 'PowerUp Planet', () => { prog.introSeen = 1; save(); const el = document.createElement('div'); el.className = 'fi'; el.dataset.s = 'title'; el.innerHTML = `<div class="fi-sky"></div><div class="fi-title"><h1>PowerUp Planet</h1><h2>Future Green Leaders</h2><button class="big" id="fiGo">Let's go! ▶</button></div>`; document.body.appendChild(el); sfxPlus('sparkle'); confetti && confetti(60); $('#fiGo').onclick = () => { el.remove(); done && done(); }; }); };
+/* ---------- "Call Mira / Call Ari": a help button on every mission, with personal offers and full hand-guided walkthroughs ---------- */
+const fglName = () => ((prog.player && prog.player.name) || 'friend').trim().split(/\s+/)[0];
+function callWho(){ if(screen==='game') return 'w1'; const top = document.querySelector('.evb-top'); return top && top.offsetParent ? 'w2' : ''; }
+function callBtn(){ let b = $('#callHelp'); if(!b){ b = document.createElement('button'); b.id = 'callHelp'; b.className = 'call-help'; document.body.appendChild(b); b.onclick = () => callMenu(); }
+  const w = callWho(); b.hidden = !w || !!document.querySelector('.tut, .fi, .stv'); if(w){ const ari = w==='w1'; b.innerHTML = `<img src="${ari?wsWorlds.grid.image:wsWorlds.ev.image}" alt=""><span>📞 Call ${ari?'Ari':'Mira'}</span>`; b.classList.toggle('ari', ari); } }
+setInterval(callBtn, 700);
+function callMenu(first){
+  const w = callWho(), ari = w==='w1', who = ari ? 'Ari' : 'Mira', img = ari ? wsWorlds.grid.image : wsWorlds.ev.image; sfxPlus('rise');
+  const line = first ? `Hey ${evEsc(fglName())}! That didn't work, and that's totally normal. Do you need any help?` : `Hey ${evEsc(fglName())}! ${who} here. What help do you need?`;
+  modal(`<div class="ev-brief coach"><img src="${img}" alt="${who}"><div><h2>${line}</h2><p>I can walk you through this whole mission: what to click, how to connect it, and <b>why</b> each step matters. If you need me again, just press <b>📞 Call ${who}</b> at the bottom.</p></div></div>
+    <div class="call-opts"><button class="big" id="cWalk">🧭 Walk me through the whole mission</button><button class="big alt" id="cWhy">💡 What is this mission about?</button><button class="big alt" id="cVid">🎬 Show me a video</button><button class="big alt" id="cTut">👆 Show the controls again</button><button class="ev-btn" data-ev="close">I'll try myself</button></div>`);
+  $('#cWalk').onclick = () => { closeModal(); callWalk(w); };
+  $('#cWhy').onclick = () => { closeModal(); callWhy(w); };
+  $('#cVid').onclick = () => { closeModal(); if(ari){ const k = ((SOLS[S.lv]||{}).parts||[[]])[0][0]; explain(/pv|mono|poly|solar/.test(k)?'pn':/batt/.test(k)?'bat':/nuc/.test(k)?'fission':'tx'); } else { const l = document.querySelector('[data-ev=learn]'); l ? l.click() : EVA.mhelp(); } };
+  $('#cTut').onclick = () => { closeModal(); const k = ari ? 'grid' : (HELP_MODE && document.querySelector('.evd, #evs3d, .evbr') ? HELP_MODE : 'bay'); prog.tut[k] = 0; fglHand(k); };
+}
+function callWhy(w){
+  if(w==='w1'){ const lv = LEVELS[S.lv], sol = SOLS[S.lv]; modal(`<div class="ev-brief coach"><img src="${wsWorlds.grid.image}" alt="Ari"><div><h2>${evEsc(lv.name||lv.title||'This mission')}</h2><p>${lv.brief||lv.story||lv.desc||''}</p>${sol?`<p><b>The big idea:</b> ${sol.tips.map(evEsc).join(' ')}</p>`:''}</div></div><button class="big" data-ev="close">Got it</button>`); return; }
+  const m = (EVB && EVB.m) || (EVDS && EVDS.m) || (EVBR && EVBR.m) || (EVSS && EVSS.m); if(!m) return;
+  modal(`<div class="ev-brief coach"><img src="${wsWorlds.ev.image}" alt="Mira"><div><h2>${evEsc(m.title)}</h2><p>${m.brief||m.story||m.symptom||''}</p>${m.goals?`<p><b>To win:</b></p><ul>${m.goals.map(g=>`<li>${evGoalText?evGoalText(g):evEsc(g.t||'')}</li>`).join('')}</ul>`:''}</div></div><button class="big" data-ev="close">Got it</button>`);
+}
+function callRun(key, steps){ TUT[key] = steps; prog.tut[key] = 0; fglHand.on = 0; fglHand(key); }
+function callWalk(w){
+  if(w==='w1') return w1Walk();
+  const ev = document.querySelector('#evbBoard'); if(!ev || !ev.offsetParent) return EVA.mhelp();
+  if(EVB.coach && EVB.coach.length) return evCoach(0);
+  const tabs = [...document.querySelectorAll('[data-ev=tab]')], steps = [];
+  tabs.forEach(t => { const v = t.dataset.v, nm = t.textContent.trim();
+    steps.push([`[data-ev=tab][data-v="${v}"]`, `Open the <b>${evEsc(nm)}</b> tab. Each tab is one system of the vehicle.`, 1]);
+    steps.push(['[data-ev=cell], [data-ev=part]', `Pick a part for <b>${evEsc(nm)}</b>. Tap the blue ⓘ first to see how it works and what it is best for. Match it to the targets on the right.`, 1]); });
+  steps.push(['#evbBoard', 'Now the cables. Tap a <b>glowing port</b>, then the port it should connect to. Power flows battery → inverter → motor; the DC-DC feeds the 12 V side; CAN lets the controllers talk.', 0]);
+  steps.push(['#evbSide', 'Watch the targets: each line turns green when your choice meets it. Range needs energy (kWh); speed needs motor power (kW).', 0]);
+  steps.push(['#evbTest', `Press <b>Test drive</b>. If a target is missed I will show you exactly which part to change and why, ${evEsc(fglName())}.`, 1]);
+  callRun('w2walk', steps);
+}
+function w1Walk(){
+  const sol = SOLS[S.lv]; if(!sol){ prog.tut.grid = 0; return fglHand('grid'); }
+  const steps = [['#goals', `Hey ${evEsc(fglName())}, let's do it together. First the targets: this is what the grid must deliver.`, 0]];
+  sol.parts.forEach(([k,n]) => { const it = ITEMS[k]; if(!it) return;
+    steps.push([`#tabs .tab[data-c="${it.cat}"]`, `Open the <b>${evEsc(it.cat)}</b> tab.`, 1]);
+    steps.push([`.tool[data-k="${k}"]`, `Pick <b>${evEsc(it.name)}</b>. ${it.pro?evEsc(it.pro.split('. ')[0].replace(/[.]$/,''))+'.':''}`, 1]);
+    steps.push(['#map', `Tap a glowing tile to place it. You need <b>${n} × ${evEsc(it.name)}</b>. Press Next when they are placed.`, 0]); });
+  sol.wire.forEach((wr,i) => steps.push(['#map', `Cable ${i+1}: <b>${evEsc(wr)}</b>. Tap one part, then the other, to connect them.`, 0]));
+  sol.tips.forEach(t => steps.push(['#goals', `<b>Why?</b> ${evEsc(t)}`, 0]));
+  steps.push(['#dayBtn', 'Now run the 24 hours and watch your grid keep the lights on!', 1]);
+  callRun('w1walk', steps);
+}
+// personal offers after the 1st, 3rd and 5th failed try
+helpOffer = tries => { if(tries===1 || tries===3 || tries===5) setTimeout(()=>callMenu(1), 900); };
+const _say = say; say = (t, ...a) => { const r = _say(t, ...a); if(screen==='game' && /^(Night gap|Not enough budget|Blackout)/.test(t||'')){ S.helpTries = (S.helpTries||0)+1; if([1,3,5].includes(S.helpTries)) setTimeout(()=>{ if(!$('#modal').classList.contains('show')) callMenu(1); }, 1500); } return r; };
+const _blow = blowUp; blowUp = n => { _blow(n); S.helpTries = (S.helpTries||0)+1; if([1,3,5].includes(S.helpTries)) setTimeout(()=>callMenu(1), 2200); };
 /* =================== BOOT (runs after every fragment is defined) =================== */
 setMuteIcon(); heroSvg(); goHome();
 openWorldHub();
