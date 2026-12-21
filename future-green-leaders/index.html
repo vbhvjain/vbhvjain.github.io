@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Future Green Leaders</title>
-<meta name="claude:search" content="Future Green Leaders is a 3D learning game for renewable energy and EV engineering. World 1: build solar, wind, hydro, storage and grid projects and wire every cable through inverters and transformers. World 2: design scooters, cars, buses, ferries and planes from real parts, plan charging hubs, run night shifts, diagnose faults and calculate life-cycle CO₂ against petrol. Hands-on labs, quizzes and animated explainers.">
+<title>PowerUp Planet · Future Green Leaders</title>
+<meta name="claude:search" content="PowerUp Planet (Future Green Leaders) is a 3D learning game for renewable energy and EV engineering. World 1: build solar, wind, hydro, storage and grid projects and wire every cable through inverters and transformers. World 2: design scooters, cars, buses, ferries and planes from real parts, plan charging hubs, run night shifts, diagnose faults and calculate life-cycle CO₂ against petrol. Hands-on labs, quizzes and animated explainers.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#18b8b0">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1025,13 +1025,44 @@ div.evn>.evn-bays{align-content:start;align-items:start}#evnQ{max-height:430px;o
 @media(prefers-reduced-motion:reduce){.evsvg .evp.guide rect{animation:none}}
 .ari-why{display:block;margin-top:6px;padding:6px 8px;background:#fff8e1;border-radius:10px;font-size:13px;font-weight:600;line-height:1.35}
 .fgl-credit{position:fixed;left:0;right:0;bottom:0;text-align:center;font:700 12px Nunito,sans-serif;color:#3d5468;background:rgba(255,255,255,.75);padding:4px;z-index:5;pointer-events:none}body{padding-bottom:26px}
+/* PowerUp Planet theme */
+body{background:radial-gradient(ellipse at 85% -5%,#fff4c2 0,transparent 40%),linear-gradient(180deg,#ffd7b5 0,#ffe8cc 240px,#f3f6e4 620px,#dff3ea);background-attachment:fixed}
+.brand{display:inline-flex;flex-direction:column;line-height:1}.brand small{font-size:11px;font-weight:700;color:#5b6f80;letter-spacing:.3px;margin-top:2px}
+/* intro */
+.fi{position:fixed;inset:0;z-index:999;overflow:hidden;font-family:Nunito,sans-serif;color:#fff}
+.fi-sky{position:absolute;inset:0;background:linear-gradient(#0b1630,#26355c);transition:background 2.5s}
+.fi[data-s=dawn] .fi-sky,.fi[data-s=ari] .fi-sky,.fi[data-s=mira] .fi-sky{background:linear-gradient(#ff9a6b,#ffd59a 55%,#bfe8ff)}
+.fi[data-s=five] .fi-sky,.fi[data-s=green] .fi-sky,.fi[data-s=title] .fi-sky{background:linear-gradient(#59c6ff,#bdf0ff 60%,#e9ffe9)}
+.fi-sun{position:absolute;left:50%;top:110%;width:180px;height:180px;margin-left:-90px;border-radius:50%;background:radial-gradient(#fff7c2,#ffcf33 60%,#ff9f1c);box-shadow:0 0 120px 40px #ffd23f88;transition:top 3s ease-out}
+.fi:not([data-s=night]) .fi-sun{top:8%}
+.fi-earth{position:absolute;left:50%;bottom:-62vmin;width:110vmin;height:110vmin;margin-left:-55vmin;border-radius:50%;background:radial-gradient(circle at 40% 30%,#6b7f8f,#3c4c5a);transition:background 3s}
+.fi[data-s=green] .fi-earth,.fi[data-s=title] .fi-earth,.fi[data-s=five] .fi-earth{background:radial-gradient(circle at 40% 30%,#6fdc8c,#1f8a5a 60%,#1667a8)}
+.fi-smoke{position:absolute;bottom:30vmin;left:calc(30% + var(--i)*9%);width:50px;height:50px;border-radius:50%;background:#6c6f74aa;animation:fiSm 3s calc(var(--i)*.5s) infinite;opacity:0}
+.fi[data-s=night] .fi-smoke{opacity:1}@keyframes fiSm{from{transform:translateY(0) scale(.6)}to{transform:translateY(-160px) scale(2);opacity:0}}
+.fi-ari,.fi-mira{position:absolute;bottom:14vh;height:52vh;max-height:430px;border-radius:30px;box-shadow:0 18px 50px #0004;transition:transform 1.2s cubic-bezier(.2,.9,.3,1.2),opacity .8s;opacity:0}
+.fi-ari{left:4vw;transform:translateX(-120%)}.fi-mira{right:4vw;transform:translateX(120%)}
+.fi[data-s=ari] .fi-ari,.fi[data-s=mira] .fi-ari,.fi[data-s=mira] .fi-mira{opacity:1;transform:none}
+.fi[data-s=five] .fi-ari,.fi[data-s=five] .fi-mira{opacity:1}.fi[data-s=five] .fi-ari{transform:translateX(18vw) rotate(-6deg)}.fi[data-s=five] .fi-mira{transform:translateX(-18vw) rotate(6deg)}
+.fi[data-s=green] .fi-ari,.fi[data-s=green] .fi-mira{opacity:.95;transform:scale(.8)}
+.fi-boom{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(0);font-size:90px;transition:transform .4s 1.5s cubic-bezier(.2,1.8,.4,1)}.fi[data-s=five] .fi-boom{transform:translate(-50%,-50%) scale(1)}
+.fi-icons{position:absolute;top:18%;left:6vw;display:flex;gap:14px;font-size:44px;opacity:0;transition:opacity .8s}.fi-icons.r{left:auto;right:6vw}
+.fi[data-s=ari] .fi-icons:not(.r),.fi[data-s=mira] .fi-icons.r,.fi[data-s=green] .fi-icons{opacity:1}.fi-icons span{animation:fiPop 1.6s infinite alternate}.fi-icons span:nth-child(2){animation-delay:.3s}.fi-icons span:nth-child(3){animation-delay:.6s}.fi-icons span:nth-child(4){animation-delay:.9s}
+@keyframes fiPop{to{transform:translateY(-10px) scale(1.1)}}
+.fi-cap{position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);width:min(860px,90vw);margin:0;text-align:center;font-size:clamp(18px,2.6vw,28px);font-weight:800;text-shadow:0 2px 12px #0008;background:#0003;border-radius:18px;padding:12px 18px}
+.fi-cap:empty{display:none}
+.fi-title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity 1s}.fi[data-s=title] .fi-title{opacity:1;pointer-events:auto}
+.fi-title h1{margin:0;font-size:clamp(44px,8vw,96px);color:#fff;text-shadow:0 6px 30px #0006}.fi-title h2{margin:0 0 24px;font-size:clamp(20px,3vw,32px);color:#fff7c2}
+.fi-skip{position:absolute;top:16px;right:16px;background:#0005;color:#fff;border:0;border-radius:20px;padding:10px 16px;font:800 14px Nunito,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.fi *{transition:none!important;animation:none!important}}
+.fgl-credit a{pointer-events:auto;color:#0a66c2;font-weight:800;text-decoration:underline}
+.fi-title .big{justify-self:center;width:auto;padding:14px 44px}.fi-title h2{color:#0f5a44;text-shadow:0 1px 8px #fff}
 </style>
 </head>
 <body>
 <div class="sky"><i style="top:8%;animation-duration:70s"></i><i style="top:22%;animation-duration:95s;animation-delay:-40s"></i><i style="top:4%;animation-duration:120s;animation-delay:-80s"></i></div>
 <div class="wrap">
   <header>
-    <button class="logo" id="logoBtn" aria-label="Go to the Academy"><svg viewBox="0 0 64 64"><g class="rays"><g fill="#ffcf33"><path d="M32 2l5 12H27z"/><path d="M32 62l-5-12h10z"/><path d="M2 32l12-5v10z"/><path d="M62 32l-12 5V27z"/><path d="M11 11l12 5-7 7z"/><path d="M53 53l-12-5 7-7z"/><path d="M53 11l-5 12-7-7z"/><path d="M11 53l5-12 7 7z"/></g></g><circle cx="32" cy="32" r="16" fill="#ffcf33" stroke="#f5a300" stroke-width="3"/><path d="M34 22l-8 12h6l-2 8 8-12h-6z" fill="#fff"/></svg>Future Green Leaders</button>
+    <button class="logo" id="logoBtn" aria-label="Go to the Academy"><svg viewBox="0 0 64 64"><g class="rays"><g fill="#ffcf33"><path d="M32 2l5 12H27z"/><path d="M32 62l-5-12h10z"/><path d="M2 32l12-5v10z"/><path d="M62 32l-12 5V27z"/><path d="M11 11l12 5-7 7z"/><path d="M53 53l-12-5 7-7z"/><path d="M53 11l-5 12-7-7z"/><path d="M11 53l5-12 7 7z"/></g></g><circle cx="32" cy="32" r="16" fill="#ffcf33" stroke="#f5a300" stroke-width="3"/><path d="M34 22l-8 12h6l-2 8 8-12h-6z" fill="#fff"/></svg><span class="brand">PowerUp Planet<small>Future Green Leaders</small></span></button>
     <div class="grow"></div>
     <div class="pill xp" id="xpPill"><small id="rankName">Trainee</small><b id="xpVal">0 XP</b><div class="xbar"><i id="xpBar"></i></div></div>
     <button class="hbtn player-button" id="playerBtn" aria-haspopup="dialog"><span class="player-initial" id="playerInitial" aria-hidden="true">+</span><span id="playerBadge">Player profile</span></button>
@@ -1140,7 +1171,7 @@ div.evn>.evn-bays{align-content:start;align-items:start}#evnQ{max-height:430px;o
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 
 <div id="profileStatus" role="status"></div>
-<footer class="fgl-credit">Designed by Vaibhav Jain · Built with Claude</footer>
+<footer class="fgl-credit">Designed by <a href="https://linkedin.com/in/vbhvjain" target="_blank" rel="noopener">Vaibhav Jain</a> · Built with Claude</footer>
 <dialog class="player-dialog" id="playerDialog" aria-labelledby="playerHeading">
   <form class="player-form" id="playerForm">
     <header><h2 id="playerHeading">Create your player</h2><button class="player-close" id="playerClose" type="button">Close</button></header>
@@ -6505,7 +6536,7 @@ async function masterPDF(s, stars, secs){
   const live = S.links.filter(l=>node(l.a) && node(l.b));
   const metresPerTile = lv.world==='orbit' ? 1 : 100;
   const cabLen = l => Math.round(dist(node(l.a),node(l.b))*metresPerTile);
-  doc.setProperties({title:'Project Master Plan | '+asc(lv.title),subject:'Future Green Leaders mission datasheet',author:'Future Green Leaders'});
+  doc.setProperties({title:'Project Master Plan | '+asc(lv.title),subject:'PowerUp Planet mission datasheet',author:'Future Green Leaders'});
   // ===== PAGE 1: cover
   doc.setFillColor(47,179,107); doc.rect(0,0,210,42,'F'); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.text('Project Master Plan', 15, 17);
   doc.setFontSize(12); doc.text(asc(`${lv.title} · ${lv.where}`), 15, 27); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.text(asc(`Document ${docNo} · Rev A · ${new Date().toLocaleDateString()} · Future Green Leaders`), 15, 35); y = 50;
@@ -6618,7 +6649,7 @@ async function masterPDF(s, stars, secs){
   h('Key ideas'); lv.learn.forEach(t=>txt('- ' + t, 9.5, 'normal', INK, 18));
   // title block on every page
   const N = doc.getNumberOfPages(); for(let i=1;i<=N;i++){ doc.setPage(i); doc.setDrawColor(...INK); doc.setLineWidth(.3); doc.rect(120, 278, 78, 14); doc.line(120, 285, 198, 285); doc.line(160, 278, 160, 292); doc.setFont('helvetica','bold'); doc.setFontSize(6.5); doc.setTextColor(...INK); doc.text(asc(lv.title).slice(0,26), 122, 282.5); doc.text(docNo, 162, 282.5); doc.setFont('helvetica','normal'); doc.text('Future Green Leaders', 122, 289.5); doc.text(`Sheet ${i} of ${N} · Rev A`, 162, 289.5); doc.setFontSize(6); doc.setTextColor(...SOFT); doc.text('Educational design: verify with a licensed engineer before building.', 15, 289.5); }
-  const name = `FutureGreenLeaders-${lv.title.replace(/\W+/g,'-')}-datasheet.pdf`;
+  const name = `PowerUpPlanet-${lv.title.replace(/\W+/g,'-')}-datasheet.pdf`;
   let saved = false, dl = null;
   try{ if(window.claude && window.claude.use) dl = await Promise.race([window.claude.use('downloads'), new Promise(r=>setTimeout(()=>r(null), 5000))]); }catch(e){}
   if(dl){ try{ await dl.save({filename:name, data:doc.output('blob')}); saved = true; }catch(e){ if(e && e.code==='declined'){ if(btn) btn.textContent = '📄 Download Master Plan (PDF)'; return; } } }
@@ -7676,7 +7707,7 @@ function tyEnd(){
     <label class="nm">Your name for the leaderboard <input id="lbName" maxlength="20" value="${escapeHtml(prog.name || prog.player?.name || '')}"></label>
     <button class="big" id="lbSave">Save score</button><button class="big alt" id="tyShare">Copy share text</button><button class="big alt" id="tyAgain">Play again</button><button class="big alt" id="hGo">Academy</button>`);
   $('#lbSave').onclick = ()=>{ prog.name = $('#lbName').value.trim() || 'Player'; prog.lb = (prog.lb||[]).concat({n:prog.name, s:sc.total, d:new Date().toLocaleDateString(), daily:!!T.daily}).sort((a,b)=>b.s-a.s).slice(0,10); if(T.daily){ const k = new Date().toISOString().slice(0,10); prog.daily = prog.daily||{}; prog.daily[k] = Math.max(prog.daily[k]||0, sc.total); } save(); $('#lbSave').textContent = 'Saved ✓'; $('#lbSave').disabled = true; };
-  $('#tyShare').onclick = ()=>copyText(`I ran a city grid for ${T.m} months in Future Green Leaders: ${Math.round(sc.rel*100)}% reliable, ${Math.round(sc.cl*100)}% clean, score ${sc.total}. Beat me: ${ART_URL}`, $('#tyShare'));
+  $('#tyShare').onclick = ()=>copyText(`I ran a city grid for ${T.m} months in PowerUp Planet: ${Math.round(sc.rel*100)}% reliable, ${Math.round(sc.cl*100)}% clean, score ${sc.total}. Beat me: ${ART_URL}`, $('#tyShare'));
   $('#tyAgain').onclick = ()=>startLevel(8, T.daily);
   $('#hGo').onclick = goHome;
 }
@@ -9231,7 +9262,7 @@ function wsPDF(){
     }
     y += 3;
   };
-  write('FUTURE GREEN LEADERS  /  '+world.title.toUpperCase(),11,[34,92,76],'bold');
+  write('POWERUP PLANET  /  '+world.title.toUpperCase(),11,[34,92,76],'bold');
   write(mission.title,25,[24,52,57],'bold');
   write(miraLevelLabel(index)+'  |  '+world.name+'  |  Project report');
   write('Objective',13,[34,92,76],'bold');
@@ -9250,7 +9281,7 @@ function wsPDF(){
   write('Unless identified as published figures, lab values in this learning game are scenario assumptions.',9);
   const source=wsSourcesLabel(mission);
   if(source){ write('Source',13,[34,92,76],'bold'); write(source[0],10); write(source[1],9); }
-  pdf.save('FutureGreenLeaders-'+id+'-'+String(index+1).padStart(2,'0')+'-'+mission.title.replace(/[^a-z0-9]+/gi,'-').replace(/-$/,'')+'.pdf');
+  pdf.save('PowerUpPlanet-'+id+'-'+String(index+1).padStart(2,'0')+'-'+mission.title.replace(/[^a-z0-9]+/gi,'-').replace(/-$/,'')+'.pdf');
 }
 
 $('#worldHomeBtn').onclick = () => { sfx.click(); openWorldHub(); };
@@ -11702,7 +11733,7 @@ EV_M.push(
 );
 /* =================== WORLD 2 · MIRA'S HUB, QUIZZES, LABS, MINI VIDEOS =================== */
 // Pilot campaign: 25 missions (5 chapters × 5). The other designs stay in EV_M for the full version.
-const EV_PLAN = [['scoot','dead','ride','campus','rick'],['oslo','acfail','lca','apart','wsc'],['van','depot','iso','tco','garb'],['bus','brt','turtle','mine','truck'],['ferry','plane','vtol','recycle','finale']];
+const EV_PLAN = [['scoot','dead','ride','campus','rick','leadblock'],['oslo','acfail','lca','apart','wsc','iccu'],['van','depot','iso','tco','garb','weakmod'],['bus','brt','turtle','mine','truck','lease'],['ferry','plane','vtol','recycle','v2gfw','finale']];
 const EV_LIST = EV_PLAN.flat().map(id=>EV_M.find(m=>m.id===id)).filter(Boolean);
 EV_PLAN.forEach((ids,ci)=>ids.forEach(id=>{ const m = EV_M.find(x=>x.id===id); if(m) m.ch = ci; }));
 let EV_NOW = null, EVQ = null;
@@ -11725,12 +11756,12 @@ function evHub(){
     return `<button class="evh-card t-${m.type} ${lock?'locked':''} ${r?'done':''} ${i===ni?'next':''}" data-ev="mission" data-v="${m.id}"><span class="evh-n">${lock?'🔒':i+1}</span><span class="evh-type">${t[0]} ${t[1]}</span><b>${evEsc(m.title)}</b><small>📍 ${evEsc(m.place)}</small>${r?evStars(r.s):i===ni?'<span class="evh-go">Play ▶</span>':''}</button>`; };
   const labs = [['evem','⚡','Electromagnetism lab'],['evmotor','🧲','Motor lab'],['evpack','🔋','Battery pack lab']], vids = ['motor','pwm','bms','chem','cp','taper','regen','v2g','lca'].filter(k=>EXPL[k]);
   evShell(`<div class="evh">
-    <header class="card evh-top"><img src="${wsWorlds.ev.image}" alt="Mira"><div class="evh-intro"><div class="where">World 2 · Mira's EV Engineering</div><h2>From a garage in Pune to a city that runs on wind</h2><p>Every mission is a real engineering problem: build it, test it, watch it fail, fix it. ${EV_CH.length} chapters, ${EV_LIST.length} missions, five ways to play.</p>
+    <header class="card evh-top"><img src="${wsWorlds.ev.image}" alt="Mira"><div class="evh-intro"><div class="where">World 2 · Mira's EV Engineering</div><h2>From a garage in Pune to a city that runs on wind</h2><p>Every mission is a real engineering problem: build it, test it, watch it fail, fix it. ${EV_CH.length} chapters, ${EV_LIST.length} missions, four ways to play.</p>
       <div class="evh-stats"><span><b>${done}</b>/${EV_LIST.length} missions</span><span><b>${stars}</b>/${EV_LIST.length*3} ★</span><span><b>${co2>=10?Math.round(co2).toLocaleString('en-US'):co2.toFixed(1)}</b> t CO₂/yr saved by your designs</span></div></div>
       <div class="evh-acts"><button class="big" data-ev="mission" data-v="${nx.id}">▶ ${done && ni<0 ? 'Replay' : 'Play'}: ${evEsc(nx.title)}</button><button class="ev-btn" data-ev="worlds">🌍 Switch world</button></div></header>
     <section class="card evh-learn"><div><h3>🧪 Hands-on labs</h3><div class="evh-row">${labs.map(([id,ic,n])=>`<button class="ev-btn ${p.lab[id]?'done':''}" data-ev="evlab" data-v="${id}">${ic} ${n}${p.lab[id]?' ✓':''}</button>`).join('')}</div></div>
       <div><h3>🎬 Mini videos</h3><div class="evh-row">${vids.map(k=>`<button class="ev-btn" data-ev="explain" data-v="${k}">${EXPL[k].t}</button>`).join('')}</div></div>
-      <div class="evh-key">${Object.values(EV_TYPES).map(t=>`<span>${t[0]} ${t[1]}</span>`).join('')}</div></section>
+      <div class="evh-key">${[...new Set(EV_LIST.map(m=>m.type))].map(k=>EV_TYPES[k]).map(t=>`<span>${t[0]} ${t[1]}</span>`).join('')}</div></section>
     ${EV_CH.map((c,ci)=>{ const ms = EV_LIST.filter(m=>m.ch===ci); return `<section class="evh-ch"><div class="evh-chh"><span class="evh-ci">${c.icon}</span><div><small>Chapter ${ci+1} · ${c.place}</small><h3>${c.t}</h3><p>${c.story}</p></div></div><div class="evh-grid">${ms.map(m=>card(m, evIdx(m))).join('')}</div></section>`; }).join('')}
     <footer class="evh-foot"><button class="ev-btn" data-ev="unlock">${p.all?'🔒 Back to normal unlocking':'🔓 Teacher mode: unlock every mission'}</button><button class="ev-btn" data-ev="bench">🔧 Classic bench drills</button><button class="ev-btn" data-ev="cert">🎓 Certificate</button></footer></div>`);
   if(!p.seen){ p.seen = 1; save(); setTimeout(()=>evSay('Hi, I\'m Mira! Ari makes clean electricity. I make things move with it. Start with mission 1: a scooter for Priya.'), 400); }
@@ -12039,7 +12070,7 @@ function fglShareCard(o){
   const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 630; const g = cv.getContext('2d');
   const bg = g.createLinearGradient(0,0,1200,630); bg.addColorStop(0, o.world==='ev' ? '#4a2c8f' : '#14604a'); bg.addColorStop(1, o.world==='ev' ? '#18b8b0' : '#ffc21a'); g.fillStyle = bg; g.fillRect(0,0,1200,630);
   g.fillStyle = 'rgba(255,255,255,.12)'; for(let i=0;i<6;i++){ g.beginPath(); g.arc(1050-i*40, 120+i*70, 160-i*15, 0, 7); g.fill(); }
-  g.fillStyle = '#fff'; g.font = '800 34px Nunito,sans-serif'; g.fillText('FUTURE GREEN LEADERS', 70, 90);
+  g.fillStyle = '#fff'; g.font = '800 34px Nunito,sans-serif'; g.fillText('POWERUP PLANET · FUTURE GREEN LEADERS', 70, 90);
   g.font = '800 64px Nunito,sans-serif'; const words = o.title.split(' '); let line = '', y = 190; words.forEach(w=>{ if(g.measureText(line+w).width > 1000){ g.fillText(line, 70, y); y += 72; line = ''; } line += w+' '; }); g.fillText(line, 70, y);
   g.fillStyle = '#ffd23f'; g.font = '800 90px Nunito,sans-serif'; g.fillText('★'.repeat(o.stars)+'☆'.repeat(3-o.stars), 70, y+120);
   g.fillStyle = '#fff'; g.font = '700 38px Nunito,sans-serif'; g.fillText(o.line||'', 70, y+190);
@@ -12048,7 +12079,7 @@ function fglShareCard(o){
   return cv;
 }
 async function fglShare(o){
-  const cv = fglShareCard(o), text = `I just finished "${o.title}" in Future Green Leaders: ${'★'.repeat(o.stars)} ${o.line||''} Play it: ${location.href.split('#')[0]}`;
+  const cv = fglShareCard(o), text = `I just finished "${o.title}" in PowerUp Planet: ${'★'.repeat(o.stars)} ${o.line||''} Play it: ${location.href.split('#')[0]}`;
   const blob = await new Promise(r=>cv.toBlob(r,'image/png'));
   modal(`<h2>Share your result</h2><img src="${cv.toDataURL('image/png')}" alt="Result card" style="width:100%;border-radius:14px"><p class="small">${escapeHtml(text)}</p><div class="exb"><button class="big" id="shNative">📤 Share</button><button class="big alt" id="shSave">⬇ Save image</button><button class="big alt" id="shCopy">📋 Copy text</button><button class="big alt" id="shLi">in LinkedIn</button></div><p class="small" id="shMsg"></p>`);
   const file = new File([blob], 'future-green-leaders.png', {type:'image/png'}), msg = t => { $('#shMsg').textContent = t; };
@@ -12071,11 +12102,31 @@ function fglFirstRun(){
   playerDialog.addEventListener('cancel', e=>{ if(!prog.player) e.preventDefault(); });
   const cl = $('#playerClose'); if(cl) cl.hidden = true;
   const pv = $('#playerPrivacy'); if(pv) pv.textContent = 'Your profile and progress stay in this browser. Nothing is sent anywhere.';
-  playerDialog.addEventListener('close', ()=>{ if(prog.player && !prog.qsSeen){ prog.qsSeen = 1; save(); if(cl) cl.hidden = false; setTimeout(fglQuickStart, 150); } });
+  playerDialog.addEventListener('close', ()=>{ if(prog.player && !prog.qsSeen){ prog.qsSeen = 1; save(); if(cl) cl.hidden = false; setTimeout(()=>fglIntro(fglQuickStart), 150); } });
   setTimeout(openPlayer, 500); setTimeout(()=>{ $('#playerGuest').hidden = true; }, 520);
 }
 /* Installable app on real hosting (not inside the claude.ai viewer). */
 if('serviceWorker' in navigator && location.protocol==='https:' && !/claude\.(ai|site)|claudeusercontent/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- 1-minute animated intro: Ari + Mira ---------- */
+function fglIntro(done){
+  const A = wsWorlds.grid.image, M = wsWorlds.ev.image, el = document.createElement('div'); el.className = 'fi'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Intro');
+  const S = [
+    ['night','2026. Most of our power still comes from burning coal, oil and gas.',7],
+    ['dawn','But the Sun sends Earth more energy in one hour than humanity uses in a whole year.',7],
+    ['ari',"I'm Ari. I build clean power: solar farms, wind turbines, batteries and smart grids.",8],
+    ['mira',"I'm Mira. I make things move on electricity: scooters, buses, ferries, even planes!",8],
+    ['five','Clean power + electric motion... together we can power up the planet!',8],
+    ['green','80 missions in real places. You design it, wire it, test it, and fix it.',8],
+    ['title','',99]];
+  el.innerHTML = `<div class="fi-sky"></div><div class="fi-sun"></div><div class="fi-earth"><i></i><i></i><i></i></div>${[0,1,2,3,4].map(i=>`<b class="fi-smoke" style="--i:${i}"></b>`).join('')}
+   <div class="fi-icons"><span>☀️</span><span>🌬️</span><span>🔋</span><span>💧</span></div><div class="fi-icons r"><span>🛵</span><span>🚌</span><span>⛴️</span><span>✈️</span></div>
+   <img class="fi-ari" src="${A}" alt="Ari"><img class="fi-mira" src="${M}" alt="Mira"><div class="fi-boom">✋💥🤚</div>
+   <p class="fi-cap" aria-live="polite"></p><div class="fi-title"><h1>PowerUp Planet</h1><h2>Future Green Leaders</h2><button class="big" id="fiGo">Let's go! ▶</button></div><button class="fi-skip" id="fiSkip">Skip intro ⏭</button>`;
+  document.body.appendChild(el);
+  let k = 0, tm = 0; const end = () => { clearTimeout(tm); el.remove(); prog.introSeen = 1; save(); done && done(); };
+  const step = () => { const [cls, cap, sec] = S[k]; el.dataset.s = cls; el.querySelector('.fi-cap').textContent = cap; if(cls==='five'){ setTimeout(()=>{ try{ sfx.win(); confetti(80); }catch(e){} }, 1600); } else try{ sfx.click(); }catch(e){} if(++k < S.length) tm = setTimeout(step, sec*1000); };
+  $('#fiSkip').onclick = end; $('#fiGo').onclick = end; try{ actx(); }catch(e){} step();
+}
 /* =================== BOOT (runs after every fragment is defined) =================== */
 setMuteIcon(); heroSvg(); goHome();
 openWorldHub();
