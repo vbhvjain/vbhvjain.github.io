@@ -1120,6 +1120,12 @@ body{background:radial-gradient(ellipse at 85% -5%,#fff4c2 0,transparent 40%),li
 .st-t{position:absolute;top:2vh;left:2vw;color:#fff;font-weight:800;font-size:14px;z-index:2}.st-nx{position:absolute;right:2vw;bottom:2vh;z-index:2;background:#ffc21a;border:0;border-radius:20px;padding:10px 18px;font:800 15px Nunito,sans-serif;cursor:pointer}
 .st-end{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:radial-gradient(#1e3a5f,#061a33)}.st-end .big{margin:6px auto;width:auto;padding:12px 36px}
 .help-btn{background:#fff3d6;border-color:#ffc21a}.dots{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.dots span{background:#eef4f8;border-radius:10px;padding:5px 9px;font-weight:800;font-size:13px}.dots span.bad{background:#ffe5e0;color:#b3261e}.dots span.ok{background:#dff6e8;color:#1e7a46}.dots b{color:#ffb300;font-size:18px}
+.stv.px{background:#000}.stv.px canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover}
+.stv.px.cut canvas{animation:pxCut .5s ease-out}@keyframes pxCut{from{filter:brightness(1.5)}to{filter:none}}
+.px-faces{position:absolute;bottom:22vh;left:0;right:0;display:flex;justify-content:space-between;padding:0 4vw;pointer-events:none;z-index:2}
+.px-face{width:clamp(90px,14vw,170px);height:clamp(90px,14vw,170px);border-radius:50%;object-fit:cover;object-position:center 15%;border:5px solid #ffc21a;box-shadow:0 6px 0 #0005;animation:pxPop .6s cubic-bezier(.3,1.6,.5,1) both}
+.px-face.mira{order:2;border-color:#26c6da}.px-name{position:absolute;bottom:-10px;font:900 14px Nunito,sans-serif;color:#fff;background:#0009;padding:2px 10px;border-radius:9px}.px-name.ari{left:6vw}.px-name.mira{right:6vw}
+@keyframes pxPop{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
 </style>
 </head>
 <body>
@@ -12685,6 +12691,125 @@ const _evsOpen = evsOpen; evsOpen = m => { _evsOpen(m); HELP_MODE = 'site'; help
 const _dfix = EVA.dfix; EVA.dfix = v => { _dfix(v); const S = EVDS; if(S && !(S.m.causes[S.cause][1] && S.m.fixes[+v][1])) helpOffer(S.tries); };
 const _rp = EVA.rpitch; EVA.rpitch = () => { _rp(); const {m, d, r} = EVBR; if(!m.goals.every(g=>g.ok(r,d))){ EVBR.fails = (EVBR.fails||0)+1; helpOffer(EVBR.fails); } };
 const _sfr = evsFinishRun; evsFinishRun = () => { _sfr(); const h = $('#mbox h2'); if(EVSS && h && /Not there yet/.test(h.textContent)){ EVSS.fails = (EVSS.fails||0)+1; helpOffer(EVSS.fails); } };
+/* ---------- Pixel-art isometric island for the story and intro: procedural, animated, with camera moves ---------- */
+const PXW = (()=>{
+  const N = 44, TW = 12, TH = 6, OX = N*TW/2 + 20, OY = 40, WW = N*TW + 40, WH = N*TH + 90;
+  let r = 7; const rn = () => (r = (r*16807)%2147483647)/2147483647;
+  const noise = []; for(let i=0;i<(N+1)*(N+1);i++) noise.push(rn());
+  const nz = (x,y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x-xi, fy = y-yi, g = (a,b) => noise[(Math.min(N,b))*(N+1)+Math.min(N,a)], sm = t => t*t*(3-2*t);
+    return (g(xi,yi)*(1-sm(fx)) + g(xi+1,yi)*sm(fx))*(1-sm(fy)) + (g(xi,yi+1)*(1-sm(fx)) + g(xi+1,yi+1)*sm(fx))*sm(fy); };
+  const H = []; for(let y=0;y<N;y++){ H[y] = []; for(let x=0;x<N;x++){ const dx = (x-N/2)/(N/2), dy = (y-N/2)/(N/2), d = Math.sqrt(dx*dx*1.1+dy*dy); H[y][x] = (nz(x/5,y/5)*.55 + nz(x/2.5,y/2.5)*.25 + .45) - d*.85; } }
+  const ZF = [[13,24],[17,30],[24,20],[29,25],[20,14],[13,16],[22,23],[30,15]], PK = [[33,10,.5],[9,31,.35]];
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){ let h = Math.min(H[y][x], .4); PK.forEach(([a,b,k])=>{ const d = Math.hypot(x-a,y-b); if(d<6) h = Math.max(h, .3 + k*(1-d/6)*1.4); });
+    ZF.forEach(([a,b])=>{ const d = Math.hypot(x-a,y-b); if(d<4.5) h = Math.max(.14, Math.min(h, .3)); }); H[y][x] = h; }
+  const T = (x,y) => { const h = H[y][x]; return h<.06 ? 'w' : h<.11 ? 's' : h<.42 ? 'g' : h<.55 ? 'f' : 'm'; };
+  const lev = (x,y) => { const h = H[y][x]; return h<.11 ? 0 : h<.3 ? 1 : h<.45 ? 2 : h<.55 ? 3 : 4 + Math.floor((h-.55)*20); };
+  const iso = (x,y,e=0) => [Math.round((x-y)*TW/2 + OX), Math.round((x+y)*TH/2 + OY - e*3)];
+  // zones on land (tile coords)
+  const Z = {village:[13,24], farm:[17,30], city:[24,20], industry:[29,25], solar:[20,14], wind:[13,16], port:[33,31], garage:[22,23], pad:[30,15]};
+  const R = (g,c,x,y,w,h) => { g.fillStyle = c; g.fillRect(x|0,y|0,w,h); };
+  const tree = (g,x,y,c) => { R(g,'#5d3a1a',x,y-3,1,3); R(g,c,x-2,y-7,5,4); R(g,c,x-1,y-8,3,1); R(g,'#9be37a',x-1,y-7,2,1); };
+  const pine = (g,x,y) => { R(g,'#5d3a1a',x,y-2,1,2); R(g,'#1f7a4a',x-2,y-4,5,2); R(g,'#25905a',x-1,y-6,3,2); R(g,'#2fae6a',x,y-8,1,2); };
+  const house = (g,x,y,roof) => { R(g,'#fff1d6',x-3,y-5,6,5); R(g,'#e6d2b0',x+1,y-5,2,5); R(g,roof,x-4,y-8,8,3); R(g,'#00000033',x,y-8,4,3); R(g,'#6d4c41',x-1,y-2,2,2); R(g,'#ffe082',x-3,y-4,1,1); };
+  const tower = (g,x,y,h,c,lit) => { R(g,c,x-4,y-h,5,h); R(g,'#00000033',x+1,y-h,3,h); R(g,'#ffffff55',x-4,y-h,5,1); for(let yy=y-h+2;yy<y-1;yy+=2) for(let xx=x-3;xx<x+3;xx+=2) R(g,lit&&((xx*7+yy*3)%5)?'#fff59d':'#9fb7c9',xx,yy,1,1); };
+  const factory = (g,x,y) => { R(g,'#a1563a',x-6,y-6,10,6); R(g,'#7a3f2a',x+2,y-6,3,6); R(g,'#5d4037',x-6,y-8,10,2); R(g,'#8d6e63',x+3,y-15,2,9); R(g,'#ffcc80',x-4,y-4,2,1); R(g,'#ffcc80',x-1,y-4,2,1); };
+  const solar = (g,x,y) => { R(g,'#90a4ae',x,y-2,1,2); R(g,'#1a3a8f',x-3,y-4,7,2); R(g,'#5c7cfa',x-3,y-4,7,1); };
+  const field = (g,x,y,c) => { for(let i=0;i<3;i++) R(g,i%2?c:'#c5e1a5',x-4+i*3,y-1,3,1); };
+  const rock = (g,x,y) => { R(g,'#78909c',x-2,y-3,4,3); R(g,'#b0bec5',x-1,y-3,2,1); };
+  function bake(st){
+    const c = document.createElement('canvas'); c.width = WW; c.height = WH; const g = c.getContext('2d'); const objs = [], fx = {smoke:[], turb:[], lights:[]};
+    for(let s=0;s<2*N;s++) for(let y=0;y<N;y++){ const x = s-y; if(x<0||x>=N) continue; const t = T(x,y), e = lev(x,y), [px,py] = iso(x,y,e);
+      const top = {w:'#2196f3', s:'#f4d58d', g:(x+y)%2?'#7fd14b':'#74c641', f:(x+y)%2?'#4caf50':'#43a047', m:e>6?'#eef4f6':(x+y)%2?'#8d9ba3':'#7d8b93'}[t];
+      if(t!=='w'){ R(g,t==='s'?'#c9a55e':'#8d6e3f',px-TW/2,py+1,TW,e*3+2); R(g,'#00000022',px,py+1,TW/2,e*3+2); }
+      g.fillStyle = top; g.beginPath(); g.moveTo(px,py-TH/2); g.lineTo(px+TW/2,py); g.lineTo(px,py+TH/2); g.lineTo(px-TW/2,py); g.closePath(); g.fill();
+      if(t==='w' && H[y][x]>-.05) R(g,'#64b5f6',px-2,py,4,1);
+      const near = (z,r) => Math.hypot(x-Z[z][0], y-Z[z][1]) < r, k = (x*31+y*17)%7;
+      if(t==='g'||t==='f'){
+        if(near('city',4)) objs.push([s,()=>tower(g,px,py,10+((x*7+y*13)%14),st.dirty?['#78909c','#8d9ea8','#6f7f89'][k%3]:['#4fc3f7','#81d4fa','#ffb74d','#ce93d8','#80cbc4'][k%5],st.night||!st.dirty)]);
+        else if(near('industry',2.6) && k<4) objs.push([s,()=>{ if(st.dirty){ factory(g,px,py); fx.smoke.push([px+4,py-15]); } else solar(g,px,py); }]);
+        else if(near('village',3) && k<4){ objs.push([s,()=>house(g,px,py,['#e53935','#ff7043','#8e24aa','#f4511e'][k%4])]); if(st.night) fx.lights.push([px-3,py-4]); }
+        else if(near('farm',2.6)) objs.push([s,()=>field(g,px,py,'#ffd54f')]);
+        else if(near('solar',2.4) && st.solar) objs.push([s,()=>solar(g,px,py)]);
+        else if(near('wind',3) && st.wind && k<2) fx.turb.push([px,py]);
+        else if(t==='f' || k===0) objs.push([s,()=> (x+y)%3 ? tree(g,px,py,['#2e7d32','#388e3c','#43a047'][k%3]) : pine(g,px,py)]);
+      } else if(t==='m' && k<2) objs.push([s,()=>rock(g,px,py)]);
+    }
+    objs.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
+    if(st.lines){ g.strokeStyle = '#37474f'; g.lineWidth = 1; g.beginPath(); const a = iso(...Z.solar,2), b = iso(...Z.village,2); g.moveTo(a[0],a[1]-8); g.lineTo(b[0],b[1]-8); g.stroke(); }
+    return {c, fx};
+  }
+  let cache = {};
+  function view(cv, st, cam, t){
+    const key = JSON.stringify(st); if(!cache[key]) cache = {[key]:bake(st)}; const {c, fx} = cache[key];
+    const g = cv.getContext('2d'), W = cv.width, Hh = cv.height; g.imageSmoothingEnabled = false;
+    const sky = g.createLinearGradient(0,0,0,Hh); const night = st.night, dirty = st.dirty;
+    sky.addColorStop(0, night ? '#0b1640' : dirty ? '#8a8f8f' : '#ff9e6b'); sky.addColorStop(.45, night ? '#283b7a' : dirty ? '#b9b7a8' : '#ffd59a'); sky.addColorStop(1, night ? '#3c4f9a' : dirty ? '#9fb3b8' : '#7fd3ff'); g.fillStyle = sky; g.fillRect(0,0,W,Hh);
+    if(night) for(let i=0;i<60;i++) R(g,(i+((t*3)|0))%9?'#ffffff':'#fff59d',(i*97)%W,(i*53)%(Hh*.6),1,1);
+    else { const sx = W*.78, sy = Hh*.2 + Math.sin(t*.3)*2; for(let rr=22;rr>9;rr-=4){ g.fillStyle = `rgba(255,214,90,${.08})`; g.beginPath(); g.arc(sx,sy,rr+Math.sin(t*2)*1.5,0,7); g.fill(); } g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(sx,sy,9,0,7); g.fill(); g.fillStyle = '#ffd54f'; g.beginPath(); g.arc(sx,sy,7,0,7); g.fill(); }
+    for(let i=0;i<5;i++){ const cx = ((i*130 + t*(6+i*2)) % (W+80)) - 40, cy = 18+i*11; g.fillStyle = dirty ? '#9e9e9e' : '#ffffffdd'; [[0,0,14,4],[3,-3,8,3],[-4,1,22,3]].forEach(([a,b,w,h])=>R(g,g.fillStyle,cx+a,cy+b,w,h)); }
+    // sea
+    g.fillStyle = night ? '#173a6b' : '#1e88e5'; g.fillRect(0,Hh*.42,W,Hh); for(let i=0;i<70;i++){ const wx = (i*61 + Math.sin(t+i)*4)%W, wy = Hh*.45 + (i*37)%(Hh*.55); R(g,'#90caf9',wx,wy,3,1); }
+    // camera: world -> view
+    const z = cam[2], ox = cam[0]*WW - W/(2*z), oy = cam[1]*WH - Hh/(2*z);
+    g.save(); g.scale(z,z); g.translate(-ox,-oy); g.drawImage(c,0,0); if(night){ g.fillStyle = 'rgba(10,20,70,.5)'; g.fillRect(0,0,WW,WH); }
+    fx.turb.forEach(([x,y],i)=>{ R(g,'#f5f7fa',x,y-14,1,14); const a = t*4+i; for(let k=0;k<3;k++){ const b = a+k*2.094; g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.beginPath(); g.moveTo(x+.5,y-14); g.lineTo(x+.5+Math.cos(b)*6,y-14+Math.sin(b)*6); g.stroke(); } });
+    fx.smoke.forEach(([x,y],i)=>{ for(let k=0;k<5;k++){ const p = ((t*.6 + k/5 + i*.13)%1); g.fillStyle = `rgba(90,90,90,${.6*(1-p)})`; g.beginPath(); g.arc(x+p*10, y-p*22, 1.5+p*4, 0, 7); g.fill(); } });
+    fx.lights.forEach(([x,y],i)=>{ if((t*2+i)%3>.4) { g.fillStyle = 'rgba(255,220,80,.35)'; g.beginPath(); g.arc(x,y,3,0,7); g.fill(); R(g,'#ffeb3b',x,y,2,2); } });
+    if(st.evs) for(let i=0;i<4;i++){ const p = (t*.08 + i/4)%1, a = iso(...Z.village,1), b = iso(...Z.city,1), x = a[0]+(b[0]-a[0])*p, y = a[1]+(b[1]-a[1])*p; R(g,['#26c6da','#7e57c2','#66bb6a','#ffca28'][i],x-2,y-3,4,2); R(g,'#222',x-2,y-1,1,1); R(g,'#222',x+1,y-1,1,1); }
+    for(let i=0;i<3;i++){ const p = (t*.03 + i/3)%1, [px,py] = iso(Z.port[0]+4+p*8, Z.port[1]-6+i*5, 0); R(g,'#fff',px-3,py-2,6,2); R(g,'#e53935',px-3,py,6,1); R(g,'#fff',px,py-6,1,4); R(g,'#ffcc80',px+1,py-6,3,3); }
+    if(st.rocket!==undefined){ const [px,py] = iso(...Z.pad,2), lift = Math.max(0, (t-st.rocket))*12; R(g,'#90a4ae',px-4,py-2,8,2); const ry = py-14-lift*lift*.1; R(g,'#eceff1',px-1,ry,3,12); R(g,'#e53935',px-1,ry-2,3,2); R(g,'#90a4ae',px-3,ry+8,2,4); R(g,'#90a4ae',px+2,ry+8,2,4); if(lift>0) for(let k=0;k<6;k++){ R(g,k%2?'#ffca28':'#ff7043',px-1+((k*3)%3)-1,ry+12+k*2,3,2); g.fillStyle = 'rgba(200,200,200,.5)'; g.beginPath(); g.arc(px+(k-3)*3, py-2, 3+k, 0, 7); g.fill(); } }
+    g.restore();
+    if(dirty){ g.fillStyle = 'rgba(120,110,90,.28)'; g.fillRect(0,0,W,Hh); }
+  }
+  return {view, Z, WW, WH};
+})();
+// story scenes in pixel style: [state, camera from [x,y,zoom], camera to, caption, sound, faces]
+const PX_EPS = {
+ 1:[[{},[.5,.45,1],[.32,.6,2.4],'Pune, India. In a little town, a shy boy named Ari loved the Sun. He built a tiny solar panel for the school science fair...','whoosh',['ari']],
+    [{solar:1},[.4,.32,2.6],[.42,.38,3.2],'"It turns sunlight into electricity!" said Ari. But his toy car would not move.','pop',['ari']],
+    [{},[.55,.55,3],[.5,.5,2.2],'Mira, the girl at the next table, had a motor... but no power source.','ratchet',['mira']],
+    [{solar:1,evs:1},[.5,.5,3],[.5,.5,1.2],'Panel + motor = a car that drives on sunshine! That day they became best friends.','clap',['ari','mira']]],
+ 2:[[{dirty:1},[.62,.6,1.2],[.66,.58,2.6],'Years later, the town had grown into a city... and it was choking. Coal smoke everywhere.','whoosh',[]],
+    [{dirty:1},[.55,.5,2.8],[.45,.55,2.2],'Every litre of petrol burnt puts about 2.3 kg of CO₂ into the air.','drill',[]],
+    [{dirty:1},[.5,.5,1.6],[.5,.5,1.1],'"We can fix this," said Ari. "Clean power and electric motion. Together."','rise',['ari','mira']]],
+ 3:[[{solar:1},[.45,.3,1.4],[.42,.34,3],'Ari\'s first solar farm: row after row of panels on the hills.','pop',['ari']],
+    [{solar:1,lines:1},[.38,.4,2.6],[.3,.55,2.6],'A transformer steps the voltage up, and power lines carry it to the village.','zapHum',[]],
+    [{solar:1,lines:1,night:1},[.3,.55,2.8],[.32,.55,1.6],'That night, every house in the village had light.','sparkle',['ari']]],
+ 4:[[{},[.5,.52,1.2],[.5,.52,3.2],'Mira opened a tiny garage in the middle of the city.','ratchet',['mira']],
+    [{evs:1},[.42,.56,3],[.56,.5,3],'Battery, motor, inverter... every cable has a reason. Her electric scooters hit the streets.','drill',['mira']],
+    [{evs:1,solar:1},[.5,.5,2.4],[.5,.5,1.2],'Then rickshaws, then buses: the whole fleet went electric.','whoosh',[]]],
+ 5:[[{wind:1,solar:1,evs:1},[.3,.3,1.4],[.3,.38,2.8],'Ari\'s wind farms spin day and night.','whoosh',['ari']],
+    [{wind:1,solar:1,evs:1},[.6,.5,3],[.4,.55,2.2],'Clean air, quiet streets, buses that charge when the wind blows.','sparkle',['mira']],
+    [{wind:1,solar:1,evs:1,rocket:3},[.62,.35,3],[.6,.25,1.6],'And one day... they will power a rocket to explore the planets, so we learn how precious Earth is.','rise',[]],
+    [{wind:1,solar:1,evs:1},[.5,.5,2],[.5,.5,.9],'Now it is your turn, Future Green Leader!','sparkle',['ari','mira']]]
+};
+function pxPlay(scenes, title, onEnd){
+  const el = document.createElement('div'); el.className = 'stv px'; document.body.appendChild(el);
+  el.innerHTML = `<canvas width="480" height="270"></canvas><div class="st-bars"></div><div class="px-faces"></div><p class="st-cap"></p><div class="st-t"></div><button class="fi-skip">Skip ⏭</button><button class="st-nx">Next ▶</button>`;
+  const cv = el.querySelector('canvas'); let k = -1, t0 = 0, raf = 0, tm = 0, dur = 7;
+  const stop = () => { cancelAnimationFrame(raf); clearTimeout(tm); el.remove(); };
+  const next = () => { clearTimeout(tm); k++; if(k >= scenes.length){ stop(); onEnd && onEnd(); return; } const s = scenes[k]; dur = Math.max(6.5, s[3].length*.065); t0 = performance.now();
+    el.querySelector('.st-cap').textContent = s[3]; el.querySelector('.st-cap').style.animation = 'none'; void el.offsetWidth; el.querySelector('.st-cap').style.animation = ''; el.querySelector('.st-t').textContent = `${title} · ${k+1}/${scenes.length}`;
+    el.querySelector('.px-faces').innerHTML = (s[5]||[]).map(w=>`<img class="px-face ${w}" src="${w==='ari'?wsWorlds.grid.image:wsWorlds.ev.image}" alt="${w}"><b class="px-name ${w}">${w.toUpperCase()}</b>`).join('');
+    el.classList.remove('cut'); void el.offsetWidth; el.classList.add('cut'); sfxPlus(s[4]); tm = setTimeout(next, dur*1000); };
+  const loop = now => { const s = scenes[Math.max(0,k)], p = Math.min(1,(now-t0)/1000/dur), e = p<.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2, a = s[1], b = s[2];
+    PXW.view(cv, s[0], [a[0]+(b[0]-a[0])*e, a[1]+(b[1]-a[1])*e, a[2]+(b[2]-a[2])*e], (now-t0)/1000 + (s[0].rocket!==undefined ? 0 : 10)); raf = requestAnimationFrame(loop); };
+  el.querySelector('.fi-skip').onclick = () => { stop(); onEnd && onEnd(true); }; el.querySelector('.st-nx').onclick = next;
+  try{ actx(); }catch(e){} next(); raf = requestAnimationFrame(loop);
+}
+// episodes 1-5 now play in the pixel world
+const _fglEp = fglEpisode; fglEpisode = n => { if(!PX_EPS[n]) return _fglEp(n); const E = ST_EPS[n];
+  pxPlay(PX_EPS[n], E.t, skipped => { prog.story = prog.story||{}; prog.story[n] = 1; save(); if(skipped) return;
+    modal(`<h2>${evEsc(E.t)}</h2><p>The end of this episode.</p>${PX_EPS[n+1]?`<button class="big" id="stNext">Next episode ▶</button>`:''}<button class="big alt" data-ev="close">Close</button>`); sfxPlus('done'); if($('#stNext')) $('#stNext').onclick = ()=>{ closeModal(); fglEpisode(n+1); }; }); };
+// the first-run intro: a pixel-world trailer, then the title card
+const PX_INTRO = [[{dirty:1},[.5,.5,.9],[.6,.58,2.2],'2026. Most of our power still comes from burning coal, oil and gas.','whoosh',[]],
+  [{solar:1},[.6,.25,2.4],[.45,.35,1.6],'But the Sun sends Earth more energy in one hour than all of humanity uses in a year.','rise',[]],
+  [{solar:1,lines:1},[.4,.33,3],[.32,.55,2.4],"I'm Ari. I build clean power: solar farms, wind turbines, batteries and smart grids.",'pop',['ari']],
+  [{solar:1,evs:1},[.56,.5,2.6],[.44,.56,3],"I'm Mira. I make things move on electricity: scooters, buses, ferries, even planes!",'ratchet',['mira']],
+  [{wind:1,solar:1,evs:1},[.5,.5,3],[.5,.5,1.1],'Clean power + electric motion... together we can power up the planet!','clap',['ari','mira']],
+  [{wind:1,solar:1,evs:1,rocket:2},[.6,.3,2.2],[.5,.45,.95],'80 missions in real places. You design it, wire it, test it, and fix it.','sparkle',[]]];
+const _fglIntro = fglIntro; fglIntro = done => { if(location.protocol==='https:' && !fglIntro.tried){ fglIntro.tried = 1; return fetch('intro.mp4',{method:'HEAD'}).then(r=>r.ok ? fglIntroVideo(done) : fglIntro(done)).catch(()=>fglIntro(done)); }
+  pxPlay(PX_INTRO, 'PowerUp Planet', () => { prog.introSeen = 1; save(); const el = document.createElement('div'); el.className = 'fi'; el.dataset.s = 'title'; el.innerHTML = `<div class="fi-sky"></div><div class="fi-title"><h1>PowerUp Planet</h1><h2>Future Green Leaders</h2><button class="big" id="fiGo">Let's go! ▶</button></div>`; document.body.appendChild(el); sfxPlus('sparkle'); confetti && confetti(60); $('#fiGo').onclick = () => { el.remove(); done && done(); }; }); };
 /* =================== BOOT (runs after every fragment is defined) =================== */
 setMuteIcon(); heroSvg(); goHome();
 openWorldHub();
