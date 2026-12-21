@@ -1119,6 +1119,7 @@ body{background:radial-gradient(ellipse at 85% -5%,#fff4c2 0,transparent 40%),li
 .st-cap{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);width:min(900px,90vw);margin:0;text-align:center;color:#fff;font-size:clamp(18px,2.6vw,28px);font-weight:800;text-shadow:0 2px 12px #000;background:#0006;border-radius:16px;padding:12px 18px;animation:tutIn .6s both}
 .st-t{position:absolute;top:2vh;left:2vw;color:#fff;font-weight:800;font-size:14px;z-index:2}.st-nx{position:absolute;right:2vw;bottom:2vh;z-index:2;background:#ffc21a;border:0;border-radius:20px;padding:10px 18px;font:800 15px Nunito,sans-serif;cursor:pointer}
 .st-end{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:radial-gradient(#1e3a5f,#061a33)}.st-end .big{margin:6px auto;width:auto;padding:12px 36px}
+.help-btn{background:#fff3d6;border-color:#ffc21a}.dots{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.dots span{background:#eef4f8;border-radius:10px;padding:5px 9px;font-weight:800;font-size:13px}.dots span.bad{background:#ffe5e0;color:#b3261e}.dots span.ok{background:#dff6e8;color:#1e7a46}.dots b{color:#ffb300;font-size:18px}
 </style>
 </head>
 <body>
@@ -10484,6 +10485,7 @@ function evAfterDrive(){
   const ch = showCharge ? `<p class="small">⚡ Charging test at a ${m.station} kW station: ${pf.dcp>0?`peak ${Math.round(pf.dcp)} kW, 10→80 % in ${Math.round(pf.dc)} min.`:'no DC charging possible.'}</p>` : '';
   EVB.lastCo2 = c;
   EVB.coach = pass ? null : evCoachSteps(R, m, pf);
+  if(!pass){ EVB.fails = (EVB.fails||0)+1; if([3,5,7].includes(EVB.fails)) setTimeout(()=>{ evSay('This one is tricky! Let me walk you through it.'); evCoach(0); }, 2500); }
   if(pass) evRecordBest(m, stars, c ? c.save : 0);
   modal(`<div class="stars">${stars?'★'.repeat(stars)+'<span class="dim">'+'★'.repeat(3-stars)+'</span>':'<span class="dim">★★★</span>'}</div><h2>${pass?'Test passed!':run.endFrac<1?'Test failed':'Some targets missed'}</h2>${why}<table class="ev-res"><tr><th>Target</th><th>Measured</th><th>Need</th></tr>${rows}</table>${ch}${co2}${warn}
     ${pass ? `<button class="big" data-ev="finish">Quiz & finish ▶</button><button class="big alt" data-ev="share">📤 Share</button><button class="big alt" data-ev="close">Improve design</button>` : `<button class="big" data-ev="coach" data-v="0">🧭 Coach me step by step</button><button class="big alt" data-ev="close">Fix the design</button><button class="big alt" data-ev="learn">🎬 Learn</button>`}`);
@@ -12630,6 +12632,59 @@ function fglEpisode(n){
 }
 function fglStoryHTML(){ const s = prog.story||{}; return `<section class="card story"><h3>🎬 The story of Ari and Mira <small>watch the series</small></h3><div class="story-row">${ST_EPS.map((e,i)=>`<button class="story-ep ${s[i]?'seen':''}" data-ev="ep" data-v="${i}"><span>${i===0?'⭐':'▶'}</span><b>${e.t.split(' · ')[1]}</b><small>${i===0?'Rewatch the intro':'Episode '+i}${s[i]?' · watched ✓':''}</small></button>`).join('')}</div></section>`; }
 EVA.ep = v => fglEpisode(+v);
+/* ---------- Help for every mission type: hand tutorial, "Help me, Mira" and auto-help after failed tries ---------- */
+Object.assign(TUT, {
+ diag:[['#evdSym','This is the customer\'s complaint. Your job: find the ROOT cause, like a doctor.',0],
+       ['#evdTools .ev-part','Step 1: pick a measuring tool. Each tool reveals a different clue.',1],
+       ['#evdBoard .evd-n','Step 2: tap a part on the diagram to measure it.',1],
+       ['#evdLog','Every reading lands in the logbook. Red lines are suspicious: those are your dots to connect.',0],
+       ['#evdSafe','Opening parts or insulation tests need the high voltage locked out first. Safety always comes first.',0],
+       ['[data-ev=dsolve]','When the clues point to one cause, press Diagnose and choose the cause and the repair.',0]],
+ board:[['#evrIn','These are your business choices. Move a slider and watch the numbers change.',0],
+        ['#evrChart','The chart compares the total cost of ownership over the years: purchase + energy + maintenance.',0],
+        ['#evrGoals','The board\'s conditions. All of them must be green.',0],
+        ['[data-ev=rpitch]','When every goal is green, pitch it to the board.',0]],
+ site:[['#evsTray','Pick a charger, grid connection or battery from the tray.',0],
+       ['#evsSide','Your targets: how many vehicles must be charged, at what cost and grid limit.',0],
+       ['#evsRun','Press run to simulate 24 hours of real arrivals and charging.',0]]
+});
+let HELP_MODE = '';
+function fglWalk(title, steps){
+  let i = 0; const show = () => { const s = steps[i];
+    modal(`<div class="where">${title} · step ${i+1} of ${steps.length}</div><div class="coach-dots">${steps.map((_,j)=>`<i class="${j<i?'d':j===i?'on':''}"></i>`).join('')}</div>
+     <div class="ev-brief coach"><img src="${wsWorlds.ev.image}" alt="Mira"><div><h2>${s.icon||'🧭'} ${s.t}</h2><p>${s.msg}</p>${s.dots?`<div class="dots">${s.dots.map((d,j)=>`<span class="${d[1]||''}">${d[0]}</span>${j<s.dots.length-1?'<b>→</b>':''}`).join('')}</div>`:''}</div></div>
+     <div class="evq-acts">${i>0?'<button class="big alt" id="wB">◀ Back</button>':''}${s.vid?`<button class="big alt" id="wV">🎬 See how it works</button>`:''}<button class="big" id="wN">${i<steps.length-1?'Next step ▶':'Got it, let me try!'}</button></div>`);
+    sfx.click(); if($('#wB')) $('#wB').onclick = ()=>{ i--; show(); }; if($('#wV')) $('#wV').onclick = ()=>{ closeModal(); explain(s.vid); }; $('#wN').onclick = ()=>{ if(i<steps.length-1){ i++; show(); } else closeModal(); }; };
+  show();
+}
+function evdWalk(){
+  const S = EVDS, m = S.m, steps = [{icon:'🩺', t:'Read the symptom', msg:`"${evEsc(m.symptom)}". Ask yourself: which parts could cause this? Power must flow from the source, through every part, to where it is used. A break anywhere in that chain shows up as this symptom.`}];
+  const tools = Object.keys(m.bad||{});
+  if(tools.some(t=>EVD_TOOLS[t] && EVD_TOOLS[t][3]==='off')) steps.push({icon:'🔒', t:'Make it safe first', msg:'Some clues need the HV system locked out: pull the service disconnect, wait 5 minutes for the capacitors to drain, and prove 0 V. Tap the ⚡ HV LIVE button to do it.', vid:'bms'});
+  tools.forEach(t=>{ const [ic, n] = EVD_TOOLS[t]||['🔧',t]; (m.bad[t]||[]).forEach(p=>{ const r = (m.read[t]||{})[p] || 'an unusual reading';
+    steps.push({icon:ic, t:`Use the ${n} on the ${evdName(p)}`, msg:`It shows: <b>${evEsc(r).replace(/[.]$/,"")}</b>. That is a dot: it does not match a healthy vehicle.`, dots:[[ic+' '+n],[evdName(p)],[evEsc(r).slice(0,60),'bad']], vid:(EV_HOW[p]||[])[3]||''}); }); });
+  const c = m.causes.find(x=>x[1]), f = m.fixes.find(x=>x[1]);
+  if(c) steps.push({icon:'🔗', t:'Connect the dots', msg:`Put the clues together: they all point to one cause. <b>${evEsc(c[0])}</b>. A good engineer checks that this one cause explains EVERY reading, not just one.`, dots:[['clues','bad'],[evEsc(c[0]).slice(0,50),'ok']]});
+  if(f) steps.push({icon:'🔧', t:'The right repair', msg:`<b>${evEsc(f[0])}</b>. ${m.explain||''}`});
+  fglWalk('Mira walks you through it', steps);
+}
+function genWalk(m){
+  const steps = [{icon:'🎯', t:'What the mission wants', msg:m.story||m.title}];
+  (m.goals||[]).forEach(g=>{ if(Array.isArray(g)) steps.push({icon:'✅', t:evGoalText(m,g), msg:`Target ${g[1]==='min'?'at least':'at most'} <b>${evFmt(g[0],g[2])}</b>. ${(EV_GOALFIX[g[0]]||[''])[0]}`}); else if(g.t) steps.push({icon:'✅', t:g.t, msg:'Change one input at a time and watch which number moves.'}); });
+  (m.learn||[]).forEach(l=>steps.push({icon:'💡', t:'Key idea', msg:l}));
+  if(m.tip) steps.push({icon:'🧭', t:'Mira\'s tip', msg:m.tip});
+  fglWalk('Mira walks you through it', steps);
+}
+EVA.mhelp = () => { sfxPlus('pop'); if(HELP_MODE==='diag' && EVDS) return evdWalk(); const m = HELP_MODE==='board' && EVBR ? EVBR.m : HELP_MODE==='site' && EVSS ? EVSS.m : null; if(m) genWalk(m); };
+function helpBtn(sel){ const h = document.querySelector(sel); if(h && !h.querySelector('[data-ev=mhelp]')){ const b = document.createElement('button'); b.className = 'ev-btn help-btn'; b.dataset.ev = 'mhelp'; b.textContent = '🧭 Help me, Mira'; h.insertBefore(b, h.lastElementChild); } }
+function helpOffer(tries){ if(tries===2 || tries===4 || tries===6) setTimeout(()=>{ modal(`<div class="ev-brief coach"><img src="${wsWorlds.ev.image}" alt="Mira"><div><h2>Stuck? That's normal!</h2><p>Real engineers get stuck too. Want me to walk you through it step by step, with the reasons and the videos?</p></div></div><div class="evq-acts"><button class="big" data-ev="mhelp">🧭 Yes, guide me</button><button class="big alt" data-ev="close">I'll try again</button></div>`); sfxPlus('sparkle'); }, 900); }
+// hooks into the mission screens
+const _evDiag = evDiag; evDiag = m => { _evDiag(m); HELP_MODE = 'diag'; helpBtn('.evd .evb-top'); fglHandWhenFree('diag'); };
+const _evBoard = evBoardroom; evBoardroom = m => { _evBoard(m); HELP_MODE = 'board'; helpBtn('.evb-top'); fglHandWhenFree('board'); };
+const _evsOpen = evsOpen; evsOpen = m => { _evsOpen(m); HELP_MODE = 'site'; helpBtn('.evb-top'); fglHandWhenFree('site'); };
+const _dfix = EVA.dfix; EVA.dfix = v => { _dfix(v); const S = EVDS; if(S && !(S.m.causes[S.cause][1] && S.m.fixes[+v][1])) helpOffer(S.tries); };
+const _rp = EVA.rpitch; EVA.rpitch = () => { _rp(); const {m, d, r} = EVBR; if(!m.goals.every(g=>g.ok(r,d))){ EVBR.fails = (EVBR.fails||0)+1; helpOffer(EVBR.fails); } };
+const _sfr = evsFinishRun; evsFinishRun = () => { _sfr(); const h = $('#mbox h2'); if(EVSS && h && /Not there yet/.test(h.textContent)){ EVSS.fails = (EVSS.fails||0)+1; helpOffer(EVSS.fails); } };
 /* =================== BOOT (runs after every fragment is defined) =================== */
 setMuteIcon(); heroSvg(); goHome();
 openWorldHub();
