@@ -1062,6 +1062,11 @@ body{background:radial-gradient(ellipse at 85% -5%,#fff4c2 0,transparent 40%),li
 .sdg{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.sdg span{background:var(--c);color:#fff;border-radius:8px;padding:3px 8px 3px 4px;font-size:11px;font-weight:800;display:inline-flex;gap:5px;align-items:center}.sdg b{background:#fff3;border-radius:5px;padding:0 5px}
 #bmCtl .exb,.cx~.exb,.modal .exb.cxp{display:flex;flex-wrap:wrap;gap:6px}#bmCtl .exb .ev-btn{flex:1 1 auto}
 .lvl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lvl button{border:2px solid #d5e2ea;background:#fff;border-radius:12px;padding:6px 10px;text-align:left;cursor:pointer;font:inherit}.lvl button.on{border-color:#2fb36b;background:#eafaf1}.lvl small{display:block;font-size:11px;color:#5b6f80}
+.ev-part{position:relative}.pi{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:#1f86c2;color:#fff;font:800 13px Georgia,serif;font-style:italic;display:grid;place-items:center;cursor:pointer;z-index:2;box-shadow:0 2px 0 #0d5f8f}.pi:hover{transform:scale(1.15)}
+.pinfo-art svg{width:100%;max-height:150px}.pinfo{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px}.pinfo h3{margin:8px 0 2px}.pinfo p{margin:0 0 4px}@media(max-width:640px){.pinfo{grid-template-columns:1fr}}
+.coach-dots{display:flex;gap:5px;margin:6px 0}.coach-dots i{flex:1;height:6px;border-radius:3px;background:#dfe7ee}.coach-dots i.d{background:#2fb36b}.coach-dots i.on{background:#ffb300}.ev-brief.coach h2{margin:0 0 4px;font-size:20px}.coach-glow{outline:3px solid #ffb300;outline-offset:2px;animation:evPulse 1s infinite}
+.pinfo{text-align:left}.ev-cell{position:relative}
+.ev-brief.coach>div{text-align:left}
 </style>
 </head>
 <body>
@@ -10095,7 +10100,7 @@ function evTray(){
   if(EVB.tab==='pack'){
     const cells = (m.cells||'lfp nmc').split(' '), P = evPack(D), c = EV_CELLS[D.cell], lev = V.arch==='lev';
     const maxS = m.maxS || (D.cell==='pb' ? 8 : lev ? 30 : V.cls==='car'||V.cls==='solar'||V.cls==='race'||V.cls==='air' ? 240 : 360), maxP = m.maxP || (D.cell==='pb' ? 4 : lev ? 40 : 80);
-    el.innerHTML = `<h3>1 · Pick a cell</h3><div class="ev-cells">${cells.map(k=>{ const x = EV_CELLS[k]; return `<button class="ev-cell ${D.cell===k?'on':''}" data-ev="cell" data-v="${k}">${evCellArt(x.fmt)}<b>${x.n}</b><small>${x.v} V · ${x.ah} Ah · ${Math.round(x.v*x.ah/x.kg)} Wh/kg cell</small><small>$${x.cost}/kWh · ${x.cyc.toLocaleString('en-US')} cycles · ${x.c}C / ${x.cc}C</small><small>Cold (−10 °C): ${Math.round(x.cold*100)} % · Safety ${'★'.repeat(x.safe)}</small></button>`; }).join('')}</div>
+    el.innerHTML = `<h3>1 · Pick a cell</h3><div class="ev-cells">${cells.map(k=>{ const x = EV_CELLS[k]; return `<button class="ev-cell ${D.cell===k?'on':''}" data-ev="cell" data-v="${k}"><span class="pi" data-ev="cinfo" data-v="${k}" title="How it works">i</span>${evCellArt(x.fmt)}<b>${x.n}</b><small>${x.v} V · ${x.ah} Ah · ${Math.round(x.v*x.ah/x.kg)} Wh/kg cell</small><small>$${x.cost}/kWh · ${x.cyc.toLocaleString('en-US')} cycles · ${x.c}C / ${x.cc}C</small><small>Cold (−10 °C): ${Math.round(x.cold*100)} % · Safety ${'★'.repeat(x.safe)}</small></button>`; }).join('')}</div>
       ${c ? `<p class="small">${EV_CELL_NOTE[D.cell]}</p><h3>2 · Arrange the cells</h3>
       <div class="ev-sp"><label>Series <b id="evS">${D.s}S</b><span class="ev-step"><button data-ev="sp" data-v="s:-1">−</button><input type="range" min="1" max="${maxS}" value="${D.s||1}" data-evin="spS"><button data-ev="sp" data-v="s:1">+</button></span><small>adds voltage</small></label>
       <label>Parallel <b id="evP">${D.p}P</b><span class="ev-step"><button data-ev="sp" data-v="p:-1">−</button><input type="range" min="1" max="${maxP}" value="${D.p||1}" data-evin="spP"><button data-ev="sp" data-v="p:1">+</button></span><small>adds amp-hours and current</small></label></div>
@@ -10121,7 +10126,7 @@ function evPackRead(P){
 function evRatioRead(){ const {V, D} = EVB, mot = EV_PARTS[D.parts.mot]; if(!mot) return 'Pick a motor first.'; const r = +D.ratio, vmax = mot.rpm*2*Math.PI*V.r/(60*r)*3.6, F = (V.motors||1)*mot.tq*r*.97/V.r; return `<div><small>rpm-limited top speed</small><b>${Math.round(vmax)} km/h</b></div><div><small>Wheel force at launch</small><b>${F>=1000?(F/1000).toFixed(1)+' kN':Math.round(F)+' N'}</b></div>`; }
 function evPartSection(slot){
   const {m, V, D} = EVB, list = evPartsFor(m, slot==='lvb'?'lvb':slot);
-  return `<h3>${EV_CAT_ICON[slot]||''} ${EV_CAT[slot]||slot}${(slot==='mot'||slot==='inv') && (V.motors||1)>1 ? ` <span class="ev-x">×${V.motors}</span>` : ''}</h3><div class="ev-parts">${list.map(([k,p])=>`<button class="ev-part ${D.parts[slot]===k?'on':''}" data-ev="part" data-v="${slot}:${k}">${evPartArt(slot,p)}<b>${evEsc(p.n)}</b><small>${evPartSpec(p)}</small><small class="ev-mute">${evEsc(p.info||'')}</small></button>`).join('') || '<p class="small">No parts for this vehicle.</p>'}</div>`;
+  return `<h3>${EV_CAT_ICON[slot]||''} ${EV_CAT[slot]||slot}${(slot==='mot'||slot==='inv') && (V.motors||1)>1 ? ` <span class="ev-x">×${V.motors}</span>` : ''}</h3><div class="ev-parts">${list.map(([k,p])=>`<button class="ev-part ${D.parts[slot]===k?'on':''}" data-ev="part" data-v="${slot}:${k}"><span class="pi" data-ev="pinfo" data-v="${slot}:${k}" title="How it works">i</span>${evPartArt(slot,p)}<b>${evEsc(p.n)}</b><small>${evPartSpec(p)}</small><small class="ev-mute">${evEsc(p.info||'')}</small></button>`).join('') || '<p class="small">No parts for this vehicle.</p>'}</div>`;
 }
 function evPartSpec(p){
   const kc = ` · ${p.kg} kg · $${p.cost.toLocaleString('en-US')}`;
@@ -10382,11 +10387,12 @@ function evAfterDrive(){
   const warn = R.warn.length ? `<details><summary>Engineer's notes (${R.warn.length})</summary>${R.warn.map(w=>`<p class="small">⚠️ ${w}</p>`).join('')}</details>` : '';
   const ch = showCharge ? `<p class="small">⚡ Charging test at a ${m.station} kW station: ${pf.dcp>0?`peak ${Math.round(pf.dcp)} kW, 10→80 % in ${Math.round(pf.dc)} min.`:'no DC charging possible.'}</p>` : '';
   EVB.lastCo2 = c;
+  EVB.coach = pass ? null : evCoachSteps(R, m, pf);
   if(pass) evRecordBest(m, stars, c ? c.save : 0);
   modal(`<div class="stars">${stars?'★'.repeat(stars)+'<span class="dim">'+'★'.repeat(3-stars)+'</span>':'<span class="dim">★★★</span>'}</div><h2>${pass?'Test passed!':run.endFrac<1?'Test failed':'Some targets missed'}</h2>${why}<table class="ev-res"><tr><th>Target</th><th>Measured</th><th>Need</th></tr>${rows}</table>${ch}${co2}${warn}
-    ${pass ? `<button class="big" data-ev="finish">Quiz & finish ▶</button><button class="big alt" data-ev="share">📤 Share</button><button class="big alt" data-ev="close">Improve design</button>` : `<button class="big" data-ev="close">Fix the design</button><button class="big alt" data-ev="learn">🎬 Learn</button>`}`);
+    ${pass ? `<button class="big" data-ev="finish">Quiz & finish ▶</button><button class="big alt" data-ev="share">📤 Share</button><button class="big alt" data-ev="close">Improve design</button>` : `<button class="big" data-ev="coach" data-v="0">🧭 Coach me step by step</button><button class="big alt" data-ev="close">Fix the design</button><button class="big alt" data-ev="learn">🎬 Learn</button>`}`);
   if(pass){ confetti(60); sfx.win(); evSay(stars===3 ? 'Three stars! That design is ready for the factory.' : 'It works! Can you hit the bonus targets too?'); }
-  else evSay('Every engineer breaks prototypes. Read why it failed, change one thing, test again.');
+  else { sfx.err && sfx.err(); evSay('Every engineer breaks prototypes. Tap "Coach me" and I will walk you through the fix, step by step.'); }
   evBoard();
   EVB.lastStars = stars;
 }
@@ -12237,6 +12243,90 @@ EVA.calc = () => { const c = EVB && EVB.lastCo2; if(!c || !c.life) return;
 EVA.sources = () => modal(`<h2>📚 Formulas and sources</h2><p class="small">The simulations use textbook equations with real published data. They are simplified models for learning (no full electrochemistry or FEM), so treat numbers as good estimates, not design sign-off.</p>
 <h3>Formulas used</h3><ul class="small"><li>Driving power: P = (m·g·Crr + ½·ρ·CdA·v² + m·g·sinθ + m·a)·v / η</li><li>Pack: V = S × V<sub>cell</sub>, E = S × P × V<sub>cell</sub> × Ah; heat = I²·R</li><li>Precharge: V<sub>c</sub> = V(1 − e<sup>−t/RC</sup>); SOC by coulomb counting ∫I·dt corrected with the OCV curve</li><li>Motor: n<sub>sync</sub> = 120·f / poles; back-EMF ∝ speed; V/f constant up to base speed, then field weakening</li><li>Electromagnetism: B = μ₀·I/(2πr) (wire), B = μ₀·μ<sub>r</sub>·N·I/L (coil, iron saturates near 1.7 T), ε = −N·dΦ/dt (Faraday)</li><li>Transmission: I = P/(√3·V), loss = 3·I²·R; life-cycle CO₂ = making + use × km</li></ul>
 <h3>Data sources</h3><ul class="small"><li>Grid carbon intensity: Ember, Global Electricity Review (2024) and EEA</li><li>Fuel CO₂ (well-to-wheel): EU JEC Well-to-Wheels v5 (2020), IPCC AR5 factors</li><li>Battery manufacturing CO₂ and EV vs petrol life cycle: ICCT (2021) "A global comparison of the life-cycle GHG emissions of cars"; IEA Global EV Outlook 2024</li><li>Battery prices: BloombergNEF Battery Price Survey (Dec 2024: $115/kWh pack average; Dec 2025: $108/kWh). Game cell prices: LFP $58, NMC $100 per kWh</li><li>Solar, wind, hydro, geothermal capital cost: IRENA <i>Renewable Power Generation Costs in 2024</i> (utility PV ~$690/kW world average, onshore wind ~$1,040/kW, offshore ~$2,850/kW) and NREL Annual Technology Baseline 2024. Game uses regional 2024–25 values (e.g. PV $550/kW in India, onshore wind $1,400/kW in Europe)</li><li>Nuclear and SMR: IEA/NEA <i>Projected Costs of Generating Electricity</i> 2020 and recent Western builds</li><li>Cell data (voltage, Wh/kg, cycles): manufacturer datasheets (CATL, LG, Panasonic, Toshiba SCiB) and Plett, <i>Battery Management Systems</i> (2015)</li><li>Motors and inverters: Chapman, <i>Electric Machinery Fundamentals</i>; Mohan, <i>Power Electronics</i>; Hendershot and Miller, <i>Design of Brushless PM Motors</i></li><li>Charging: IEC 61851-1 (control pilot), ISO 15118, CharIN MCS, SAE J3105</li></ul><button class="big" onclick="closeModal()">Close</button>`);
+/* ---------- ⓘ component cards: how it works, where it shines, trade-offs ---------- */
+// [how it works, best for, watch out, explainer key]
+const EV_HOW = {
+ 'mot.hub':['A brushless motor built into the wheel hub. Magnets on the outer shell spin around fixed copper coils; a small controller switches the coils in turn (electronic commutation, read by Hall sensors).','E-bikes, scooters, rickshaws: no chain or gearbox, cheap, quiet.','Heavy unsprung mass in the wheel, limited torque on hills, hard to cool.','motor'],
+ 'mot.bldc':['Brushless DC: permanent magnets on the rotor, three coil sets on the stator, fed with trapezoidal (block) current by the controller. Hall sensors tell the controller where the rotor is.','Low-cost two- and three-wheelers, pumps, fans.','Torque ripple (it "steps"), less efficient at high speed than a sine-fed PMSM.','motor'],
+ 'mot.pmsm':['Permanent magnet synchronous motor: rare-earth magnets (NdFeB) on the rotor lock to a rotating magnetic field made by sine-wave 3-phase current. Rotor speed = field speed: n = 120·f / poles.','Most modern EVs: 94–97 % peak efficiency, highest power per kg.','Needs rare-earth magnets (cost, supply, mining). Magnets lose strength above ~150 °C. Needs field weakening at high speed.','motor'],
+ 'mot.im':['Induction motor: no magnets. The rotating stator field induces current in an aluminium or copper "squirrel cage" rotor, which then follows the field a little slower (slip 1–5 %).','Robust, no rare earths, free-wheels with zero drag when off: great as a second motor and for heavy duty.','Rotor losses make it 2–4 % less efficient than a PMSM; heavier for the same power.','motor'],
+ 'mot.mid':['A mid-drive motor sits at the frame and drives the wheel through a chain or belt, often through the bike\'s own gears.','Motorcycles and e-bikes that climb: the gears let the motor stay at its efficient speed.','Chain wear, more parts, more noise.','motor'],
+ 'mot.srm':['Switched reluctance motor: a plain steel rotor with teeth and no magnets or windings. Stator coils pull the nearest tooth into line, one phase after another.','Cheap, very robust, survives high temperature; good for heavy machines.','Loud and torque ripple; needs a special controller.','motor'],
+ 'mot.axial':['Axial-flux motor: the magnetic flux runs parallel to the shaft between disc-shaped rotor and stator, like a pancake. Short magnetic path, large radius.','Hypercars, aircraft, in-wheel: very high torque and power per kg.','Expensive, harder to build and cool at large sizes.','motor'],
+ 'mot.eesm':['Electrically excited synchronous motor: the rotor has copper windings fed by slip rings or wireless transfer instead of magnets, so the field strength is adjustable.','Magnet-free and efficient at high speed (BMW, Renault use it).','Rotor copper losses and brushes or extra electronics.','motor'],
+ inv:['The traction inverter turns battery DC into 3-phase AC. Six transistors switch on and off ~10,000 times a second (PWM); the motor windings smooth the pulses into sine waves. Frequency sets speed, current sets torque.','Every AC motor needs one. SiC MOSFETs (800 V) lose ~50 % less than silicon IGBTs, gaining 3–7 % range.','Must match pack voltage and motor current. Needs liquid cooling at high power.','pwm'],
+ obc:['The on-board charger turns grid AC (230 V single-phase or 400 V three-phase) into high-voltage DC: rectifier, power factor correction, then an isolated DC-DC stage.','Overnight and workplace AC charging (3.7–22 kW).','Bigger kW = more weight and cost in every car; DC fast charging bypasses it.','cp'],
+ inlet:['The charging inlet is the socket. CCS2 has AC pins plus two big DC pins; the small CP and PP pins do the handshake (IEC 61851) before any power flows.','Pick the regional standard: CCS2 (Europe, India), GB/T (China), NACS (USA), MCS for trucks.','Wrong standard = no charging at public stations.','cp'],
+ dcdc:['The DC-DC converter steps the high-voltage pack (e.g. 400 V) down to 12–14 V for lights, screens and the computers, replacing the old alternator.','Every EV; size it for the 12 V load.','Too small = 12 V battery drains and the car will not start.','pwm'],
+ lvb:['The 12 V (or 48 V) low-voltage battery wakes the computers and closes the HV contactors before the main pack is connected.','Every vehicle: it is the "key" for the high-voltage system.','If it is flat, the big battery cannot be switched on.','bms'],
+ vcu:['The vehicle control unit is the brain: it reads the pedal, asks the inverter for torque, talks to the BMS and charger over the CAN bus (500 kbit/s messages every 10–100 ms).','Every EV. Without it parts cannot agree on limits.','Bad CAN wiring = parts ignore each other.','bms'],
+ gear:['A single-speed reduction gear (typically 6:1 to 12:1) trades motor speed for wheel torque: wheel torque = motor torque × ratio × efficiency.','Cars, buses, trucks: a high ratio for hills and launch, a low ratio for top speed.','Too high = motor hits max rpm at low road speed; too low = weak hill climbing.','motor'],
+ pdu:['The power distribution unit is the high-voltage junction box: fuses, contactors and the precharge resistor that split pack power to inverter, charger, heater and DC-DC.','Larger vehicles with many HV loads (buses, trucks).','Every branch needs a fuse rated above its current but below the cable\'s limit.','bms'],
+ pv:['Solar panels on the roof feed a small DC-DC (MPPT) charger that keeps the panels at their maximum power point.','Buses, vans and boats that sit in the sun: a few km of free range per day.','Only ~200 W per m²: a roof cannot drive a car, it just tops up.',''],
+ pto:['A power take-off drives a pump or compressor (garbage truck lifter, crane) from the battery through its own motor and inverter.','Work vehicles that use power while parked.','It eats range: size the pack for driving plus work.',''],
+ th:['The thermal system keeps cells at 20–40 °C and cools the motor and inverter: air fans, a liquid loop with a chiller, a PTC heater, or a heat pump that moves heat instead of making it.','Liquid cooling for fast charging; a heat pump in cold climates (it uses 2–3× less energy than a resistive heater).','Hot cells age fast; cold cells charge slowly and lose range.','taper']
+};
+function evHow(slot, p){ return EV_HOW[slot+'.'+p.t] || EV_HOW[slot] || null; }
+function evPartInfo(slot, k){
+  const p = EV_PARTS[k]; if(!p) return; const h = evHow(slot, p) || [p.info||'', '', '', ''];
+  const spec = [p.pk&&['Peak power',p.pk+' kW'],p.ct&&['Continuous',p.ct+' kW'],p.tq&&['Torque',p.tq+' Nm'],p.rpm&&['Max speed',p.rpm.toLocaleString('en-US')+' rpm'],p.ec&&['Drive-cycle efficiency',Math.round(p.ec*100)+' %'],p.kw&&['Power',p.kw+' kW'],p.vc&&['Voltage class',p.vc+' V'],p.kg&&['Mass',p.kg+' kg'],p.cost&&['Price (2024–25)','$'+p.cost.toLocaleString('en-US')]].filter(Boolean);
+  modal(`<div class="where">${EV_CAT[slot]||slot} · component card</div><h2>${evEsc(p.n)}</h2><div class="pinfo-art">${evPartArt(slot,p)}</div>
+   <div class="pinfo"><div><h3>⚙️ How it works</h3><p>${h[0]}</p>${h[1]?`<h3>✅ Best for</h3><p>${h[1]}</p>`:''}${h[2]?`<h3>⚠️ Watch out</h3><p>${h[2]}</p>`:''}${p.info?`<p class="exp">💡 ${p.info}</p>`:''}</div>
+   <table class="ev-tbl">${spec.map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</table></div>
+   <div class="evq-acts">${h[3]?`<button class="big alt" data-ev="pvid" data-v="${h[3]}">🎬 Watch how it works</button>`:''}<button class="big" data-ev="close">Got it</button></div>`);
+  sfx.click && sfx.click();
+}
+EVA.pinfo = v => { const [slot,k] = String(v).split(':'); evPartInfo(slot, k); };
+EVA.pvid = k => { closeModal(); explain(k); };
+
+const EV_CHEM_HOW = {
+ LFP:['Lithium iron phosphate. On charge, lithium ions leave the olivine FePO₄ cathode, cross the electrolyte and slot between graphite layers (anode); electrons travel the outside circuit. The P–O bond holds oxygen tightly, so the cell does not feed a fire.','Buses, rickshaws, standard-range cars, home storage: cheap, 3,000–6,000 cycles, very safe.','Lower energy per kg; flat voltage curve makes SOC hard to read; slow to charge in the cold.'],
+ NMC:['Nickel manganese cobalt oxide cathode with graphite anode. More nickel (811 = 80 % Ni) stores more lithium per gram, so more energy per kg.','Long-range cars, performance and aviation: highest energy density.','Costs more, ~1,500 cycles, and can go into thermal runaway above ~150–200 °C. Needs cobalt and nickel mining.'],
+ NCA:['Nickel cobalt aluminium oxide in small cylindrical cans (21700 = 21 mm × 70 mm). Thousands of cells are welded into modules; each can is its own little safety vessel.','High energy density with good cooling between cells (Tesla style).','Many cells to manage, lower cycle life, thermal runaway risk.'],
+ LTO:['Lithium titanate replaces graphite on the anode. Ions slot into a spinel structure that barely changes size, so it survives 20,000 cycles and charges at 10C.','Buses that charge in minutes at every stop, grid frequency services.','Low voltage (2.3 V) and low energy density, so heavy and expensive.'],
+ 'Na-ion':['Sodium-ion works like lithium-ion but shuttles Na⁺ ions into hard carbon. Sodium comes from salt: no lithium, cobalt or nickel.','Cheap city cars and two-wheelers, very cold climates (keeps ~90 % at −20 °C).','Lower energy density than LFP for now; supply chain is young.'],
+ 'Lead-acid':['Lead plates in sulphuric acid: discharge turns both plates into lead sulphate. A 150-year-old, fully recyclable chemistry.','12 V auxiliary batteries, the cheapest starter for e-rickshaws.','Very heavy (~35 Wh/kg), only ~50 % usable, 300–500 cycles.']
+};
+EVA.cinfo = k => { const c = EV_CELLS[k]; if(!c) return; const h = EV_CHEM_HOW[c.chem] || ['','',''], whkg = Math.round(c.v*c.ah/c.kg);
+  modal(`<div class="where">Battery cell · component card</div><h2>${evEsc(c.n)}</h2><p class="small">${evEsc(c.ref)}</p><div class="pinfo"><div><h3>⚙️ How it works</h3><p>${h[0]}</p><h3>✅ Best for</h3><p>${h[1]}</p><h3>⚠️ Watch out</h3><p>${h[2]}</p></div>
+   <table class="ev-tbl">${[['Nominal voltage',c.v+' V'],['Capacity',c.ah+' Ah'],['Energy',(c.v*c.ah).toFixed(0)+' Wh'],['Cell energy density',whkg+' Wh/kg'],['Max discharge / charge',c.c+'C / '+c.cc+'C'],['Cycle life',c.cyc.toLocaleString('en-US')],['Cell price (2024–25)','$'+c.cost+'/kWh'],['Making CO₂',c.co2+' kg/kWh'],['Range at −10 °C',Math.round(c.cold*100)+' %']].map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</table></div>
+   <div class="evq-acts"><button class="big alt" data-ev="pvid" data-v="chem">🎬 Watch how cells work</button><button class="big" data-ev="close">Got it</button></div>`); };
+/* ---------- Fail coach: Mira walks through the fix, one step at a time ---------- */
+const EV_GOALFIX = {
+ range:['Range is energy ÷ consumption. Add cells in parallel (more kWh), pick a denser chemistry (NMC), a more efficient motor (PMSM, SiC inverter) or cut mass.','pack','chem'],
+ range2:['The second route is harder (hills or cold). Add energy margin, about 15–25 %, or reduce consumption.','pack','chem'],
+ top:['Top speed is limited by motor max rpm through the gear: v = rpm × wheel circumference ÷ ratio. Use a lower ratio, a faster motor, or more peak power for the drag (P ∝ v³).','gear','motor'],
+ acc:['Acceleration needs torque at the wheel: motor torque × ratio ÷ wheel radius. Pick a stronger motor or a higher ratio, and check the pack can deliver the current (C-rate).','mot','motor'],
+ cost:['The pack is usually 30–40 % of the cost. Use LFP or sodium-ion, fewer cells, a smaller motor, or a silicon IGBT inverter instead of SiC.','pack','chem'],
+ mass:['Mass costs range and payload. Use denser cells (Wh/kg), cell-to-pack (Blade), a lighter motor, or a smaller pack.','pack','chem'],
+ curb:['Use denser cells (Wh/kg), cell-to-pack (Blade), a lighter motor, or a smaller pack.','pack','chem'],
+ dc:['DC charging speed depends on C-rate and voltage: 800 V and cells rated for a higher charge C-rate charge faster. Liquid cooling keeps the taper late.','pack','taper'],
+ dcp:['Peak DC power = pack voltage × max current. More cells in series (higher voltage) or cells rated for a higher charge C-rate.','pack','taper'],
+ ac:['AC charging is limited by the smallest of on-board charger kW, inlet and grid. A bigger OBC (11–22 kW three-phase) fixes it.','obc','cp'],
+ grade:['Climbing needs wheel force m·g·sinθ. More torque or a higher gear ratio.','gear','motor'],
+ climb:['Power on a hill = m·g·sinθ·v. More continuous motor power, and cooling so it can hold it.','mot','motor'],
+ years:['Battery life = rated cycles ÷ full cycles per year. LFP lasts 3,000–6,000 cycles, NMC ~1,500. A bigger pack also cycles less per day.','pack','chem'],
+ co2:['Life-cycle CO₂ falls with a smaller, lower-carbon battery (LFP ~55 kg/kWh vs NMC ~80) and lower consumption.','pack','lca'],
+ reserve:['Aviation and ferries need a reserve at the end. Add energy or cut consumption (efficient motor, lighter pack).','pack','chem'],
+ margin:['Hover needs power margin above weight. More motor peak power or less mass.','mot','motor']
+};
+function evCoachSteps(R, m, pf){
+  const st = [];
+  (R.fails||[]).filter(f=>!f.soft).forEach(f=>{ const p = f.part, how = EV_HOW[p]; st.push({icon:'🛑', t:`Fix the ${EV_NM[p]||EV_CAT[p]||p}`, msg:f.msg, why: how ? how[0] : '', slot:p, vid: how ? how[3] : ''}); });
+  (m.goals||[]).forEach(g=>{ if(!evGoalOk(m,g,pf)){ const fx = EV_GOALFIX[g[0]] || ['Change one part at a time and test again.','','']; st.push({icon:'🎯', t:`${evGoalText(m,g)}: ${evFmt(g[0],pf[g[0]])} → need ${g[1]==='min'?'≥':'≤'} ${evFmt(g[0],g[2])}`, msg:fx[0], slot:fx[1], vid:fx[2]}); } });
+  (R.fails||[]).filter(f=>f.soft).forEach(f=>st.push({icon:'⚠️', t:'Also worth fixing', msg:f.msg, slot:f.part}));
+  st.push({icon:'🔁', t:'Test again', msg:'Change one thing per test so you know what helped. That is how real engineering teams debug.'});
+  return st;
+}
+function evCoach(i){
+  const C = EVB && EVB.coach; if(!C) return; i = Math.max(0, Math.min(C.length-1, i||0)); const s = C[i];
+  modal(`<div class="where">Mira's fix-it coach · step ${i+1} of ${C.length}</div><div class="coach-dots">${C.map((_,j)=>`<i class="${j<i?'d':j===i?'on':''}"></i>`).join('')}</div>
+   <div class="ev-brief coach"><img src="${wsWorlds.ev.image}" alt="Mira"><div><h2>${s.icon} ${s.t}</h2><p>${s.msg}</p>${s.why?`<p class="exp">⚙️ ${s.why}</p>`:''}</div></div>
+   <div class="evq-acts">${i>0?`<button class="big alt" data-ev="coach" data-v="${i-1}">◀ Back</button>`:''}${s.vid?`<button class="big alt" data-ev="pvid" data-v="${s.vid}">🎬 See how it works</button>`:''}${i<C.length-1?`<button class="big" data-ev="coach" data-v="${i+1}">Next step ▶</button>`:`<button class="big" data-ev="close">Let's fix it!</button>`}</div>`);
+  (sfx.pop||sfx.click||(()=>{}))();
+  if(s.slot){ setTimeout(()=>{ $$('[data-ev=tab]').forEach(e=>e.classList.toggle('coach-glow', e.dataset.v===({inlet:'chg',obc:'chg',pdu:'ctl',vcu:'ctl',dcdc:'ctl',lvb:'ctl',gear:'drv',pto:'x',pv:'x'}[s.slot]||s.slot))); }, 50); }
+}
+EVA.coach = v => evCoach(+v||0);
 /* =================== BOOT (runs after every fragment is defined) =================== */
 setMuteIcon(); heroSvg(); goHome();
 openWorldHub();
