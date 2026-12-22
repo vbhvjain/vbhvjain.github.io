@@ -124,6 +124,13 @@ h2{font-size:40px;line-height:1.1;margin-bottom:12px}
 .featured p{margin-bottom:18px}
 section.alt .featured .chip,.featured .chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#E6EEE9}
 .featured .more{color:#E9C46A}
+.game .featured{margin-bottom:0}
+.game .shot{display:block;min-height:100%;position:relative}
+.game .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.game .featured ul{padding-left:18px;margin-bottom:18px;font-size:15px}
+.game .featured li{margin-bottom:7px}
+.game .featured .btns{margin-top:22px}
+.game .credit{font-size:13px;color:#A9BDB1;margin:14px 0 0}
 .tagbadge{align-self:flex-start;font-size:12px;font-weight:600;background:#E9C46A;color:#1B2A20;border-radius:999px;padding:3px 10px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column}
@@ -198,6 +205,7 @@ template{display:none}
   .stats .wrap{grid-template-columns:repeat(2,1fr)}
   .stat{border-left:none;border-top:1px solid var(--line)}
   .featured,.contact .box{grid-template-columns:1fr}
+  .game .shot img{position:static;height:auto}
   .cards,.edu,.legs{grid-template-columns:1fr 1fr}
   footer .wrap{grid-template-columns:1fr}
   h2{font-size:32px}
@@ -249,6 +257,7 @@ img.inl{height:22px;background:#fff;border-radius:4px;padding:2px 4px;vertical-a
     <ul>
       <li class="hide"><a href="#what">Expertise</a></li><li class="hide"><a href="#journey">Journey</a></li>
       <li class="hide"><a href="#works">Works</a></li>
+      <li class="hide"><a href="#game">Game</a></li>
       <li class="hide"><a href="#experience">Experience</a></li>
       <li class="hide"><a href="#education">Education</a></li>
       <li class="hide"><a href="VaibhavJain_CV.pdf" target="_blank" rel="noopener">CV</a></li>
@@ -410,6 +419,30 @@ img.inl{height:22px;background:#fff;border-radius:4px;padding:2px 4px;vertical-a
         <div class="more">Read more →</div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="game" class="game">
+  <div class="wrap">
+    <p class="label">A game I made</p>
+    <h2>PowerUp Planet.</h2>
+    <p class="intro">Mars is great, but Earth is present. A free browser game that teaches clean energy by letting you build it.</p>
+    <article class="featured">
+      <a class="shot" href="https://green-aura-earth.github.io/" target="_blank" rel="noopener"><img src="powerup-planet.jpg" width="960" height="996" loading="lazy" alt="Play PowerUp Planet: Ari builds clean power grids and Mira engineers electric vehicles"></a>
+      <div class="txt">
+        <div class="meta">2026 · Green Aura · Free in your browser</div>
+        <h3>Build the grid. Engineer the EV.</h3>
+        <p>80 missions in two worlds. With Ari you wire solar, wind and batteries into working power grids. With Mira you design, test and repair electric vehicles.</p>
+        <ul>
+          <li><b>Learn by doing:</b> see how grids, storage and EVs work by building them yourself.</li>
+          <li><b>Real engineering:</b> physics-based missions with real-world costs and budgets.</li>
+          <li><b>Something to keep:</b> download an engineering report as a PDF after missions.</li>
+        </ul>
+        <div class="chips"><span class="chip">Clean energy</span><span class="chip">EVs</span><span class="chip">Education</span><span class="chip">Game</span></div>
+        <div class="btns"><a class="btn primary" href="https://green-aura-earth.github.io/" target="_blank" rel="noopener">Play the game ↗</a></div>
+        <p class="credit">Designed by Vaibhav · Built with Claude</p>
+      </div>
+    </article>
   </div>
 </section>
 
