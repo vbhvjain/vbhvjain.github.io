@@ -127,13 +127,16 @@ section.alt .featured .chip,.featured .chip{background:rgba(255,255,255,.08);bor
 .power .vis{justify-content:center;gap:18px}
 .power .vis img{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
 .power .btns{margin-top:22px}
-.game .featured{margin-bottom:0}
+.featured.game{grid-template-rows:auto auto}
 .game .shot{display:block;min-height:100%;position:relative}
 .game .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.game .featured ul{padding-left:18px;margin-bottom:18px;font-size:15px}
-.game .featured li{margin-bottom:7px}
-.game .featured .btns{margin-top:22px}
+.featured.game ul{padding-left:18px;margin-bottom:18px;font-size:15px}
+.featured.game li{margin-bottom:7px}
+.featured.game .btns{margin-top:22px}
 .game .credit{font-size:13px;color:#A9BDB1;margin:14px 0 0}
+.game .trailer{grid-column:1/-1;padding:30px 36px 36px;border-top:1px solid rgba(255,255,255,.08)}
+.game .trailer .tl-cap{font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#E9C46A;margin-bottom:12px}
+.game .trailer video{width:100%;aspect-ratio:16/9;height:auto;display:block;border-radius:14px;background:#0C110E}
 .tagbadge{align-self:flex-start;font-size:12px;font-weight:600;background:#E9C46A;color:#1B2A20;border-radius:999px;padding:3px 10px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column}
@@ -209,6 +212,7 @@ template{display:none}
   .stat{border-left:none;border-top:1px solid var(--line)}
   .featured,.contact .box{grid-template-columns:1fr}
   .game .shot img{position:static;height:auto}
+  .game .trailer{padding:22px 22px 26px}
   .cards,.edu,.legs{grid-template-columns:1fr 1fr}
   footer .wrap{grid-template-columns:1fr}
   h2{font-size:32px}
@@ -358,6 +362,28 @@ img.inl{height:22px;background:#fff;border-radius:4px;padding:2px 4px;vertical-a
     <p class="intro">A mix of client work, research and engineering from my studies and roles in Sweden, Belgium, Germany and India.</p>
     <p class="hint">Click any project to read more.</p>
 
+    <article class="featured game" id="game">
+      <a class="shot" href="https://green-aura-earth.github.io/" target="_blank" rel="noopener"><img src="powerup-planet.jpg" width="864" height="1152" alt="PowerUp Planet poster: Ari and Mira, drawn in glowing circuit lines, watch a young plant grow. Mars is great, but Earth is present."></a>
+      <div class="txt">
+        <span class="tagbadge">New · Game I made</span>
+        <div class="meta" style="margin-top:14px">2026 · Green Aura · Free in your browser</div>
+        <h3>PowerUp Planet: build the grid, engineer the EV</h3>
+        <p><i>Mars is great, but Earth is present.</i> A free learning game with 100+ missions in two worlds. With Ari you wire solar, wind and batteries into working power grids. With Mira you design, test and repair electric vehicles.</p>
+        <ul>
+          <li><b>Learn by doing:</b> see how grids, storage and EVs work by building them yourself.</li>
+          <li><b>Real engineering:</b> physics-based missions with real machines and real-world costs.</li>
+          <li><b>Something to keep:</b> download a PDF report after missions.</li>
+        </ul>
+        <div class="chips"><span class="chip">Clean energy</span><span class="chip">EVs</span><span class="chip">Education</span><span class="chip">Game</span></div>
+        <div class="btns"><a class="btn primary" href="https://green-aura-earth.github.io/" target="_blank" rel="noopener">Play the game ↗</a></div>
+        <p class="credit">Designed by Vaibhav · Built with Claude</p>
+      </div>
+      <div class="trailer">
+        <p class="tl-cap">15-second trailer</p>
+        <video id="gameTrailer" src="powerup-planet-trailer.mp4" poster="powerup-planet-trailer.jpg" width="1280" height="720" preload="none" muted loop playsinline controls aria-label="PowerUp Planet 15-second trailer"></video>
+      </div>
+    </article>
+
     <article class="featured clickable" data-detail="d-thesis" tabindex="0" role="button">
       <div class="vis">
         <span class="tagbadge">Featured</span>
@@ -433,30 +459,6 @@ img.inl{height:22px;background:#fff;border-radius:4px;padding:2px 4px;vertical-a
         <div class="more">Read more →</div>
       </div>
     </div>
-  </div>
-</section>
-
-<section id="game" class="game">
-  <div class="wrap">
-    <p class="label">A game I made</p>
-    <h2>PowerUp Planet.</h2>
-    <p class="intro">Mars is great, but Earth is present. A free browser game that teaches clean energy by letting you build it.</p>
-    <article class="featured">
-      <a class="shot" href="https://green-aura-earth.github.io/" target="_blank" rel="noopener"><img src="powerup-planet.jpg" width="960" height="996" loading="lazy" alt="Play PowerUp Planet: Ari builds clean power grids and Mira engineers electric vehicles"></a>
-      <div class="txt">
-        <div class="meta">2026 · Green Aura · Free in your browser</div>
-        <h3>Build the grid. Engineer the EV.</h3>
-        <p>100 missions in two worlds. With Ari you wire solar, wind and batteries into working power grids. With Mira you design, test and repair electric vehicles.</p>
-        <ul>
-          <li><b>Learn by doing:</b> see how grids, storage and EVs work by building them yourself.</li>
-          <li><b>Real engineering:</b> physics-based missions with real-world costs and budgets.</li>
-          <li><b>Something to keep:</b> download an engineering report as a PDF after missions.</li>
-        </ul>
-        <div class="chips"><span class="chip">Clean energy</span><span class="chip">EVs</span><span class="chip">Education</span><span class="chip">Game</span></div>
-        <div class="btns"><a class="btn primary" href="https://green-aura-earth.github.io/" target="_blank" rel="noopener">Play the game ↗</a></div>
-        <p class="credit">Designed by Vaibhav · Built with Claude</p>
-      </div>
-    </article>
   </div>
 </section>
 
@@ -807,6 +809,11 @@ img.inl{height:22px;background:#fff;border-radius:4px;padding:2px 4px;vertical-a
 if(!('IntersectionObserver' in window))return;
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08});
 els.forEach(function(el){el.classList.add('rv');io.observe(el)});})();
+</script>
+<script>
+(function(){var v=document.getElementById('gameTrailer');if(!v||!('IntersectionObserver' in window))return;
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.5}).observe(v)})();
 </script>
 </body>
 </html>
